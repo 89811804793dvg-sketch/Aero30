@@ -1,0 +1,8 @@
+node_modules
+*.sqlite*
+*.db*
+data
+.env*
+.git
+*.test.mjs
+*.log
