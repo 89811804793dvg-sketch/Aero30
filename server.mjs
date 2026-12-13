@@ -10,7 +10,7 @@ import {docx} from './export.mjs';
 const root=new URL('./',import.meta.url);
 const assets=new Set(['index.html','study.js','deep.js','deep_part2.js','lessons-01.js','lessons-18.js',
   'lessons-36.js','quiz.js','read.js','app.js','triangle.js','style.css','files.js','wing.svg','route.svg','alg-a-p1.jpg','alg-a-p2.jpg','alg-a-p3.jpg','alg-b-p1.jpg',
-  'pdfjs/pdf.min.mjs','pdfjs/pdf.worker.min.mjs','pdfjs/LICENSE']);
+  'pdfjs/pdf.min.mjs','pdfjs/pdf.worker.min.mjs','pdfjs/LICENSE','nl10.js','ruler.js','nl10.css']);
 const mime={html:'text/html',css:'text/css',js:'text/javascript',mjs:'text/javascript',jpg:'image/jpeg',svg:'image/svg+xml'};
 function fail(status,message){throw Object.assign(new Error(message),{status})}
 async function body(req){

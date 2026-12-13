@@ -7,6 +7,7 @@
   <title>Aero30 · Аэронавигация</title>
   <link rel="icon" href="wing.svg">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="nl10.css">
   <script>try {document.documentElement.dataset.theme = localStorage.aero_theme || 'dark'}catch{}</script>
   <script async src="https://telegram.org/js/telegram-web-app.js?59" id="tg-sdk"></script>
 </head>
@@ -50,7 +51,57 @@
   </section>
   <section id="scr-topic" class="screen"><div id="topic-view"></div></section>
   <section id="scr-test" class="screen"><h1>Тесты</h1><div id="test"></div></section>
-  <section id="scr-drill" class="screen"><h1>Задачи</h1><div id="drill"></div></section>
+  <section id="scr-drill" class="screen">
+    <h1>Задачи</h1>
+    <div id="drill-prompt" hidden></div>
+    <details id="nl10">
+      <summary>
+        <span class="nl-icon" aria-hidden="true"></span>
+        <span>Линейка НЛ-10<small>Путь, время, ветер и поправки</small></span>
+        <span class="nl-caret" aria-hidden="true">⌄</span>
+      </summary>
+      <div class="nl-panel">
+        <div class="nl-row">
+          <select id="nl-kind" aria-label="Что рассчитать"></select>
+          <button type="button" id="nl-unit" aria-label="Сменить единицы скорости и пути">уз · нм</button>
+        </div>
+        <div id="nl-context" hidden>
+          <button id="nl-import" type="button">Из условия</button>
+          <span id="nl-hint"></span>
+        </div>
+        <form id="nl-form" novalidate>
+          <div id="nl-fields"></div>
+          <button class="pri" type="submit">Выставить шкалы</button>
+        </form>
+        <p id="nl-error" role="alert"></p>
+        <div id="nl-work">
+          <div id="nl-steps" class="nl-row"></div>
+          <div class="nl-row nl-heading">
+            <output id="nl-result" for="nl-fields" aria-live="polite"></output>
+            <div class="nl-zoom">
+              <button id="nl-minus" aria-label="Уменьшить масштаб">−</button>
+              <button id="nl-fit" aria-label="Показать всю линейку">1×</button>
+              <button id="nl-plus" aria-label="Увеличить масштаб">+</button>
+            </div>
+          </div>
+          <canvas id="nl-scale" tabindex="0" aria-label="НЛ-10. Стрелки вправо и влево двигают визирку, с Shift — движок. Плюс и минус меняют масштаб." aria-describedby="nl-guide"></canvas>
+          <div id="nl-readings" aria-label="Отсчёты под визиркой"></div>
+          <p id="nl-guide"></p>
+          <button id="nl-reset" hidden>Вернуть расчёт</button>
+        </div>
+        <details class="nl-help">
+          <summary>Как пользоваться линейкой</summary>
+          <p>Потяните красную визирку или коснитесь нужной отметки. Шкалы 2, 3 и 4 движутся вместе. Сдвигайте их пальцем по средней полосе. Верх и низ прокручивают увеличенную линейку целиком.</p>
+          <p>Синяя пунктирная линия показывает, какие отметки совместить. Под красной линией считывают результат. Цифры в кружках обозначают номера шкал. «+» приближает деления. Кнопка с кратностью возвращает общий вид.</p>
+          <p>Шкала 1 — путь или скорость. На шкале 2 треугольник отмечает 60 минут, круг — 36, прямоугольники — 10 и 100. Время вводится в минутах. Например, 1,5 мин — это 1 мин 30 с.</p>
+          <p>Шкала 3 — синусы. Два угла у одной отметки в сумме дают 180°. Красные цифры относятся к тупому углу. Ниже 5° добавлены отметки точного синуса. Шкала 4 — тангенсы. Шкала 5 — числа, шкала 6 — их квадратные корни.</p>
+          <p>Учебная модель лицевой стороны НЛ-10М. Доступны основные шкалы 1–6. Разметка упрощена для экрана. Результаты предназначены для занятий.</p>
+          <a href="https://aviales.ru/files/documents/2011/08/svg1_1998.pdf#page=57" target="_blank" rel="noopener noreferrer">Назначение шкал в пособии ↗</a>
+        </details>
+      </div>
+    </details>
+    <div id="drill"></div>
+  </section>
   <section id="scr-calc" class="screen">
     <h1>Расчёты</h1>
     <button class="pri" id="to-triangle">Построить треугольник скоростей →</button>
@@ -163,6 +214,8 @@
 <script src="deep.js"></script>
 <script src="deep_part2.js"></script>
 <script src="read.js"></script>
+<script src="nl10.js"></script>
+<script src="ruler.js"></script>
 <script src="triangle.js"></script>
 <script src="app.js"></script>
 <script src="files.js"></script>

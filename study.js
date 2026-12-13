@@ -156,7 +156,7 @@ let used=load('aero30_tasks'), tasks=[], ti=0, tok=0;
 function gen0(){
   const V=pick(200,320,10), U=pick(30,80,5), B=pick(20,160,10);
   const us=Math.asin(U*Math.sin(B*r)/V)/r, kuv=us+B, W=V*Math.sin(kuv*r)/Math.sin(B*r);
-  return {sig:'0|'+V+'|'+U+'|'+B,
+  return {sig:'0|'+V+'|'+U+'|'+B,nl:{kind:'wind',values:[V,U,B]},
     text:'Истинная скорость Vи = '+V+' уз, ветер U = '+U+' уз, угол ветра УВ = '+B+'°. Найдите угол сноса УС и путевую скорость W.',
     f:[['УС, °',us,0.5],['W, уз',W,3]],
     s:['sin УС = U·sin УВ / Vи, отсюда УС = '+N(us)+'°','КУВ = УС + УВ = '+N(kuv)+'°','W = Vи·sin КУВ / sin УВ = '+N(W)+' уз']};
@@ -165,7 +165,7 @@ function gen1(){
   const Z=pick(100,260,5), d=pick(-12,12,2), us=pick(-8,8,1), sp=pick(20,60,5), so=pick(20,80,5);
   const bu=d+us; if(!bu)return null;
   const MK=Z+d, dp=bu*sp/so, pk=bu+dp, mp=MK-pk;
-  return {sig:'1|'+Z+'|'+d+'|'+us+'|'+sp+'|'+so,
+  return {sig:'1|'+Z+'|'+d+'|'+us+'|'+sp+'|'+so,nl:{kind:'correction',values:[Z,MK,us,sp,so]},
     text:'ЗМПУ = '+Z+'°, МК = '+MK+'°, УС = '+us+'°, Sпр = '+sp+' нм, Sост = '+so+' нм. Найдите БУ, ДП и МК ППМ.',
     f:[['БУ, °',bu,0.5],['ДП, °',dp,0.5],['МК ППМ, °',mp,0.5]],
     s:['ФМПУ = МК + УС = '+(MK+us)+'°, БУ = ФМПУ − ЗМПУ = '+N(bu)+'°','ДП = БУ·Sпр/Sост = '+N(dp)+'°','ПК = БУ + ДП = '+N(pk)+'°, МК ППМ = МК − ПК = '+N(mp)+'°']};
@@ -188,7 +188,7 @@ function gen2(){
 function gen3(){
   const p=pick(740,765,1), eh=pick(2000,6000,500), oh=pick(0,200,10), vv=pick(200,400,20), w=pick(150,300,10);
   const nb=(760-p)*11, nn=eh-nb-oh, t=nn/vv, S=w*t/60;
-  return {sig:'3|'+p+'|'+eh+'|'+oh+'|'+vv+'|'+w,
+  return {sig:'3|'+p+'|'+eh+'|'+oh+'|'+vv+'|'+w,nl:{kind:'climb',values:[p,eh,oh,vv,w]},
     text:'Давление аэродрома '+p+' мм рт.ст., Нэш = '+eh+' м, Нотх = '+oh+' м, Vв = '+vv+' м/мин, W = '+w+' уз. Найдите Нбар, время и путь набора.',
     f:[['Нбар, м',nb,2],['t набора, мин',t,0.3],['S набора, нм',S,0.3]],
     s:['Нбар = (760 − p)·11 = '+N(nb,0)+' м','Ннаб = Нэш − Нбар − Нотх = '+N(nn,0)+' м','tнаб = Ннаб / Vв = '+N(t)+' мин','Sнаб = W·tнаб / 60 = '+N(S)+' нм']};
@@ -206,7 +206,11 @@ function newTasks(){
 }
 function taskView(){
   const x=tasks[ti];
-  $('#drill').innerHTML='<div class="box"><p class="mut">Задача '+(ti+1)+' из '+tasks.length+'</p><p>'+x.text+'</p>'+x.f.map((y,i)=>'<label>'+y[0]+'</label><input id="a'+i+'" inputmode="decimal">').join('')+'<p><button class="pri" id="chk">Проверить</button></p><div id="sol"></div></div>';
+  $('#drill-prompt').hidden=false;
+  $('#drill-prompt').innerHTML='<p class="mut">Задача '+(ti+1)+' из '+tasks.length+'</p><p>'+x.text+'</p>';
+  window.setRuleTask?.(x.nl||null);
+  $('#drill').innerHTML='<div class="box">'+x.f.map((y,i)=>'<label for="a'+i+'">'+y[0]+'</label><input id="a'+i+'" inputmode="decimal">').join('')+'<p><button class="pri" id="chk">Проверить</button></p><div id="sol"></div></div>';
+  window.scrollTo(0,0);
 }
 function check(){
   const x=tasks[ti]; let good=0; const lines=[];
@@ -229,7 +233,12 @@ $('#drill').onclick=e=>{
   else if(t.id==='nxt'){
     ti++;
     if(ti<tasks.length)taskView();
-    else $('#drill').innerHTML='<div class="box"><b>Тренировка завершена</b><p class="ans">Решено верно: '+tok+' из '+tasks.length+'</p></div><button class="pri" id="newt">Новая тренировка</button>';
+    else {
+      $('#drill-prompt').hidden=true;
+      window.setRuleTask?.();
+      $('#drill').innerHTML='<div class="box"><b>Тренировка завершена</b><p class="ans">Решено верно: '+tok+' из '+tasks.length+'</p></div><button class="pri" id="newt">Новая тренировка</button>';
+      window.scrollTo(0,0);
+    }
   }
 };
 

@@ -4,7 +4,7 @@ const saved=new Set(load('aero_favorites'));
 const menu=[
   ['topics','📚','Вопросы','52 разбора к зачёту'],
   ['test','📝','Тесты','Проверка знаний'],
-  ['drill','🧮','Задачи','Тренировка с решениями'],
+  ['drill','🧮','Задачи','Тренировка и НЛ-10'],
   ['calc','📐','Расчёты','Ветер, высота и скорость'],
   ['summary','✨','Выжимки','Главное из вашего файла'],
   ['mine','📂','Мои материалы','Карточки и тесты по файлу'],
@@ -186,3 +186,11 @@ $('#ask').onsubmit=async e=>{
   log.innerHTML=hits.map(({k,body})=>topicRow(k)+'<p>'+esc(body)+'</p>').join('')||'<p>Уточните термин или введите номер вопроса от 1 до 52.</p>';
 };
 refreshHome();testStart();drillStart();upRenderList();
+function openRuleLink(){
+  if(window.location?.hash!=='#nl10')return;
+  showScreen('drill');
+  $('#nl10').open=true;
+  window.scrollTo(0,0);
+}
+window.addEventListener?.('hashchange',openRuleLink);
+openRuleLink();
