@@ -68,7 +68,7 @@ function headings(pages) {
 
 function candidates(pages) {
   const linesByPage=cleanPages(pages),titles=headings(linesByPage);
-  const seen=new Set(),rows=[];
+  const seen=new Set(),rows=[],sections=[];
   let index=0, title='', section=0;
   linesByPage.forEach((lines,p)=>{
     let paragraph='';
@@ -102,6 +102,7 @@ function candidates(pages) {
               (line.length>55&&next.split(' ').length<=4&&next.endsWith('.')&&!definition.test(next)))){
           title+=' '+next;i++;index++;
         }
+        sections.push({title,page:p+1});
         section++;
         continue;
       }
@@ -129,7 +130,7 @@ function candidates(pages) {
     }
     flush();
   });
-  return rows;
+  return {rows,sections};
 }
 
 // Приоритет у содержащих определение фраз, связанных с темой раздела.
@@ -148,8 +149,8 @@ function rank(rows){
   }
 }
 
-function summarize(pages, detail='full'){
-  const rows=candidates(pages);
+function analyze(pages, detail='full'){
+  const {rows,sections}=candidates(pages);
   if(rows.length<5)throw new Error('В тексте мало связных предложений. Нужны хотя бы пять. Для сканов сначала распознайте текст.');
   rank(rows);
   const short=detail==='short', target=Math.min(short?55:175,Math.max(3,Math.ceil(rows.length*(short ? .12 : .29))));
@@ -177,9 +178,22 @@ function summarize(pages, detail='full'){
       chosen.add(row);
     }
   }
-  return rows.filter(x=>chosen.has(x)).map(({s,title,page})=>({text:s,title,page}));
+  const selected=rows.filter(x=>chosen.has(x));
+  const present=new Set(rows.map(x=>x.section));
+  const included=new Set(selected.map(x=>x.section));
+  const missing=sections.filter((_,i)=>!present.has(i+1));
+  const result=selected.map(({s,title,page})=>({text:s,title,page}));
+  const coverage={
+    total:sections.length,
+    included:sections.filter((_,i)=>included.has(i+1)).length,
+    empty:missing.length,
+    examples:missing.slice(0,3)
+  };
+  const sample=result.slice(0,Math.min(3,Math.max(1,Math.floor(result.length/4))));
+  return {rows:result,preview:{count:result.length,sample,coverage}};
 }
 
-if(typeof module!=='undefined'&&module.exports)module.exports={summarize};
-else window.aeroSummarize=summarize;
+const summarize=(pages,detail)=>analyze(pages,detail).rows;
+if(typeof module!=='undefined'&&module.exports)module.exports={summarize,analyze};
+else window.aeroPreview=(pages,detail)=>analyze(pages,detail).preview;
 })();

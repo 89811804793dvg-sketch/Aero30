@@ -6,7 +6,7 @@ const menu=[
   ['test','📝','Тесты','Проверка знаний'],
   ['drill','🧮','Задачи','Тренировка с решениями'],
   ['calc','📐','Расчёты','Ветер, высота и скорость'],
-  ['summary','✨','Выжимки','Из файла в конспект Word'],
+  ['summary','✨','Выжимки','Главное из вашего файла'],
   ['mine','📂','Мои материалы','Карточки и тесты по файлу'],
   ['plan','🗓️','План занятий','30 дней подготовки'],
   ['ai','💬','Помощник','Ответы по темам курса']
@@ -89,6 +89,7 @@ $('#head-search').onclick=()=>{
   mode='list';$('#search').value='';showScreen('topics');$('#search').focus();
 };
 const plain=s=>s.toLowerCase().replaceAll('ё','е').replace(/\s+/g,' ').trim();
+const topicNumber=q=>/^(?:(?:вопрос|тема)\s*)?№?\s*(\d+)[.?]?$/.exec(q)?.[1];
 const searchIndex=T.map(([title,brief],k)=>{
   const l=LESSONS[k+1];
   return plain([title,brief,...l.theory,l.example,l.pitfall,l.question,l.answer,DEEP.find(x=>x.id===k+1)?.title].join(' '));
@@ -101,10 +102,11 @@ function topicRow(k){
 }
 function displayTopics(){
   const q=plain($('#search').value);
+  const number=topicNumber(q);
   let group='', html='';
   for(let k=0;k<T.length;k++){
     if(mode==='star'&&!saved.has(k))continue;
-    if(q&&(/^\d+$/.test(q)?k+1!==+q:!searchIndex[k].includes(q)))continue;
+    if(q&&(number?k+1!==+number:!searchIndex[k].includes(q)))continue;
     const label=mode==='day'?'День '+(1+Math.floor(k/2)):chapter(k);
     if(group!==label){group=label;html+='<h3 class="group">'+group+'</h3>'}
     html+=topicRow(k);
@@ -165,6 +167,12 @@ $('#ask').onsubmit=async e=>{
     }catch{}
   }
   const query=plain(question), terms=query.match(/[а-яa-z0-9]{2,}/g)||[];
+  const number=topicNumber(query);
+  if(number){
+    const k=Number(number)-1;
+    log.innerHTML=T[k]?topicRow(k)+'<p>'+esc(T[k][1])+'</p>':'<p>Введите номер вопроса от 1 до 52.</p>';
+    return;
+  }
   const keys=terms.filter(t=>!['как','найти','что','такое','или','чем','для','по','от','это','вопрос','тема','объясни','зачем','при','какая'].includes(t))
     .map(t=>t.length>=5?t.slice(0,-1):t);
   const hits=searchIndex.map((s,k)=>{
@@ -172,7 +180,7 @@ $('#ask').onsubmit=async e=>{
     const score=(line)=>keys.reduce((sum,t)=>sum+(plain(line).includes(t)?1:0),0);
     const paras=[T[k][1],...l.theory,l.example,l.answer];
     paras.sort((a,b)=>score(b)-score(a));
-    const total=/^(?:вопрос |тема )?\d+$/.test(query)?Number(terms.at(-1))===k+1?1:0:score(T[k][0])*2+score(paras[0])*2+score(s);
+    const total=score(T[k][0])*2+score(paras[0])*2+score(s);
     return {k,total,body:paras[0]};
   }).filter(x=>x.total).sort((a,b)=>b.total-a.total).slice(0,4);
   log.innerHTML=hits.map(({k,body})=>topicRow(k)+'<p>'+esc(body)+'</p>').join('')||'<p>Уточните термин или введите номер вопроса от 1 до 52.</p>';

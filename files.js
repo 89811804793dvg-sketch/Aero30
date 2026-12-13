@@ -1,6 +1,7 @@
 // Тесты остаются локальными. Заказ выжимки передаёт серверу извлечённый текст.
 let sourceFile, detail='full', config=null, busy=false, waiting=null, timer;
 const apiRoot=new URL('./api/',document.baseURI);
+const staticHost=apiRoot.protocol==='file:'||apiRoot.hostname.endsWith('.github.io');
 const message=t=>$('#summary-msg').textContent=t;
 const orderMessage=t=>$('#order-status').textContent=t;
 function session(){
@@ -26,25 +27,30 @@ async function request(action,data){
   if(!response.ok)throw Error(json.error||'Не удалось выполнить запрос.');
   return json;
 }
+async function fileSettings(){
+  const demo={static:true,live:false};
+  if(staticHost)return demo;
+  try{
+    const res=await fetch(new URL('config',apiRoot),{cache:'no-store',signal:AbortSignal.timeout(6000)});
+    if(!res.ok)return demo;
+    const data=await res.json();
+    return typeof data.live==='boolean'?data:demo;
+  }catch{return demo}
+}
+const settings=fileSettings();
 async function configureFiles(){
-  if(!config){
-    try{
-      if(location.protocol==='file:')throw Error();
-      const res=await fetch(new URL('config',apiRoot),{cache:'no-store',signal:AbortSignal.timeout(6000)});
-      if(!res.ok)throw Error();
-      const data=await res.json();
-      if(typeof data.live!=='boolean')throw Error();
-      config=data;
-    }catch{config={static:true,live:false}}
-  }
-  $('#pricing').textContent=config.live?'Предпросмотр бесплатно · DOCX за '+config.price+' ⭐':'Бесплатный предпросмотр · оплата пока не подключена';
-  $('#handling').textContent=config.static?'Текст обрабатывается в этом браузере.':
+  config=await settings;
+  document.querySelectorAll('[data-live]').forEach(node=>node.hidden=!config.live);
+  $('#bot-link').hidden=config.live||!!tg()?.initData;
+  $('#pricing').textContent=config.live?'Предпросмотр бесплатно · DOCX за '+config.price+' ⭐':'Бесплатный предпросмотр · до трёх фрагментов';
+  $('#handling').textContent=config.static?'Файл и текст остаются в этом браузере.':
     'Для выжимки имя файла и извлечённый текст отправятся на сервер Aero30. Исходный файл останется на устройстве.'+
     (config.live?' Неоплаченная выжимка хранится сутки, оплаченная — 30 дней.':' Текст не сохраняется.');
   document.querySelectorAll('.support').forEach(p=>p.textContent=config.live?'По вопросам оплаты и возврата — '+config.support+' или /paysupport в боте. Поддержка Telegram не обрабатывает покупки Aero30.':'');
   $('#prepare').disabled=!sourceFile||busy;
   return config;
 }
+configureFiles();
 function selectFile(file){
   if(busy||!file)return;
   sourceFile=file;
@@ -62,9 +68,10 @@ $('#detail').onclick=e=>{
   $('#detail').querySelectorAll('button').forEach(b=>b.classList.toggle('selected',b.dataset.detail===detail));
   $('#preview').replaceChildren();message('');
 };
-$('#build-test').onclick=async e=>{
-  const b=e.currentTarget, file=$('#up-file').files[0];
-  b.disabled=true;
+async function buildMaterials(file){
+  const button=$('#build-test');
+  if(button.disabled)return;
+  button.disabled=true;
   try{
     const pages=await readPages(file,upMsg);
     const items=upBuild(pages.join('\n'));
@@ -76,21 +83,32 @@ $('#build-test').onclick=async e=>{
     if(upPut(all)){upMsg('Тест готов. Вопросов — '+items.length+'.');upRenderList()}
     selectFile(file);
   }catch(err){upMsg(err.message)}
-  finally{b.disabled=false}
-};
+  finally{button.disabled=false}
+}
+$('#build-test').onclick=()=>buildMaterials($('#up-file').files[0]);
 $('#up-file').onchange=e=>selectFile(e.target.files[0]);
 
 async function localPreview(pages){
   // GitHub Pages можно использовать отдельно для учёбы и бесплатной пробы.
-  if(!window.aeroSummarize)await new Promise((ok,fail)=>{
+  if(!window.aeroPreview)await new Promise((ok,fail)=>{
     const script=document.createElement('script');
     script.src='./extract.js';
     script.onload=ok;
     script.onerror=()=>fail(Error('Не удалось подключить предпросмотр. Перезагрузите страницу.'));
     document.head.appendChild(script);
   });
-  const rows=window.aeroSummarize(pages,detail);
-  return {count:rows.length,sample:rows.slice(0,Math.max(1,Math.min(3,Math.floor(rows.length/4))))};
+  return window.aeroPreview(pages,detail);
+}
+function coverageNote(info,pdf){
+  if(!info?.total)return '';
+  let html='<p>Разделы в выжимке · '+info.included+' из '+info.total+'</p>';
+  if(info.empty){
+    html+='<p><b>Проверьте исходник</b></p><p>Под этими заголовками нет подходящего текста. Ответ может быть на рисунке или в соседнем разделе.</p>'+
+      '<ul>'+info.examples.map(x=>'<li>'+esc(x.title)+(pdf?' (с. '+x.page+')':'')+'</li>').join('')+'</ul>'+
+      (info.empty>info.examples.length?'<p>Ещё пропущено — '+(info.empty-info.examples.length)+'.</p>':'');
+  }
+  if(info.total-info.empty>info.included)html+='<p>Часть разделов не поместилась. Чтобы охватить больше тем, загрузите документ по частям.</p>';
+  return html;
 }
 $('#prepare').onclick=async()=>{
   if(!sourceFile||busy)return;
@@ -106,11 +124,17 @@ $('#prepare').onclick=async()=>{
     message('');
     preview.innerHTML='<div class="box"><h2>Предпросмотр</h2><p class="mut">'+esc(sourceFile.name)+
       (order.count?' · Фрагментов в выжимке — '+order.count:' · Отрывок исходного текста')+'</p>'+
+      coverageNote(order.coverage,pdf)+
       order.sample.map(x=>'<blockquote>'+(x.title?'<b>'+esc(x.title)+'</b><br>':'')+esc(x.text)+
         (pdf?'<small>Страница '+x.page+'</small>':'')+'</blockquote>').join('')+
       (order.id?'<p>Разовая покупка. После платежа вернитесь в «Мои покупки».</p>'+
         buyButton({...order,name:sourceFile.name}):
-        '<p class="mut">Скачивание Word станет доступно после подключения оплаты.</p>')+'</div>';
+        '<p class="mut">Полный конспект в Word пока недоступен. По этому же файлу можно бесплатно потренироваться.</p>'+
+        '<button class="pri" id="practice-file">Создать тест и карточки</button>')+'</div>';
+    if(!order.id)$('#practice-file').onclick=()=>{
+      showScreen('mine');
+      buildMaterials(sourceFile);
+    };
     if(active==='summary')preview.scrollIntoView({block:'nearest'});
   }catch(err){message(err.message)}
   finally{busy=false;$('#prepare').disabled=$('#source').disabled=false}

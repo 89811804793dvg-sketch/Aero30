@@ -1,15 +1,12 @@
 {
   "name": "aero30",
   "private": true,
-  "version": "2.0.0",
+  "version": "2.1.0",
   "type": "commonjs",
   "engines": { "node": ">=24" },
   "scripts": {
     "start": "node --env-file-if-exists=.env server.mjs",
     "test": "node --test",
     "webhook": "node --env-file-if-exists=.env webhook.mjs"
-  },
-  "dependencies": {
-    "pdfjs-dist": "4.10.38"
   }
 }

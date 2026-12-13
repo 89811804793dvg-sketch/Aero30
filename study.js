@@ -276,21 +276,25 @@ function upShuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor
 function upBuild(text){
   var sents=text.replace(/\s+/g,' ').replace(/([.!?;])\s+/g,'$1\n').split('\n')
     .map(function(s){return s.trim();})
-    .filter(function(s){return s.length>=40&&s.length<=400;});
-  var cand=sents.map(function(s){return {s:s,c:s.match(UP_RE)||[]};})
+    .filter(function(s){return s.length>=40&&s.length<=400&&!s.includes('_____');});
+  // Запоминаем позицию целого слова. Оно может встречаться раньше в составе другого слова.
+  var cand=sents.map(function(s){
+    var c=Array.from(s.matchAll(UP_RE),m=>({term:m[0],index:m.index})).filter(({term,index})=>
+      !/[\p{L}\d_]/u.test((s[index-1]||'')+(s[index+term.length]||'')));
+    return {s,c};
+  })
     .filter(function(x){return x.c.length>0;});
   var all=[],mark=Object.create(null);
-  cand.forEach(function(x){x.c.forEach(function(t){if(!mark[t]){mark[t]=1;all.push(t);}});});
+  cand.forEach(function(x){x.c.forEach(function({term:t}){if(!mark[t]){mark[t]=1;all.push(t);}});});
   var isNum=function(t){return /^\d/.test(t);};
   var items=[];
   var numbers=all.filter(isNum), words=all.filter(t=>!isNum(t));
   upShuffle(cand).forEach(function(x){
     if(items.length>=UP_LIMIT)return;
-    var term=x.c[Math.floor(Math.random()*x.c.length)];
+    var {term,index:i}=x.c[Math.floor(Math.random()*x.c.length)];
     var same=(isNum(term)?numbers:words).filter(t=>t!==term);
     if(same.length<3)return;
     var opts=upShuffle([term].concat(upShuffle(same).slice(0,3)));
-    var i=x.s.indexOf(term);
     items.push({q:x.s.slice(0,i)+'_____'+x.s.slice(i+term.length),a:term,o:opts,full:x.s});
   });
   return items;

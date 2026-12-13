@@ -93,6 +93,18 @@ test('Ошибки настройки платежей выявляются пр
   assert.throws(() => startApp({ ...env, PUBLIC_URL: 'http://example.org' }), /PUBLIC_URL/);
 });
 
+test('Приложение отдаёт оба модуля PDF.js и лицензию, исходники сервера закрыты',async t=>{
+  const f=await fixture(t);
+  for(const file of ['pdf.min.mjs','pdf.worker.min.mjs']){
+    const res=await f.request('/pdfjs/'+file);
+    assert.match(res.headers.get('content-type'),/javascript/);
+    assert.match(await res.text(),/Mozilla Foundation/);
+  }
+  assert.match(await (await f.request('/pdfjs/LICENSE')).text(),/Apache License/);
+  for(const name of ['server.mjs','payments.mjs','extract.js','.env','package.json'])
+    await f.request('/'+name,browser,undefined,404);
+});
+
 test('В режиме предпросмотра нет заказа, полного текста и платежей', async t => {
   const f = await fixture(t, { PAYMENTS_ENABLED: '0' });
   assert.equal((await f.request('/api/config')).live, false);

@@ -1,0 +1,14 @@
+# На GitHub Pages публикуем только учебную часть проекта.
+exclude:
+  - Dockerfile
+  - node_modules
+  - package.json
+  - README.md
+  - MONETIZATION.md
+  - export.mjs
+  - payments.mjs
+  - server.mjs
+  - webhook.mjs
+  - "*.test.mjs"
+  - data
+  - "*.sqlite*"

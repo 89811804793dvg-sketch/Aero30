@@ -61,6 +61,7 @@ a,.eyebrow,.answer summary,.text-btn{color:var(--blue)}
 .sub{font-weight:400;line-height:1.35}
 .card[data-go=summary]{border-color:#314a70;background:linear-gradient(125deg,var(--weak),var(--card))}
 footer{margin-top:13px}
+footer a{color:var(--blue);font-size:16px;text-decoration:none}
 footer button,.text-btn{padding:6px 0;font-weight:450}
 .box,.test-question{margin:14px 0;padding:22px;border-radius:18px}
 .box button{margin:4px 6px 4px 0}

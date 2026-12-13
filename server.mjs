@@ -3,13 +3,14 @@ import {DatabaseSync} from 'node:sqlite';
 import {readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {identity,randomKey,equal,botAPI,checkout,receive,DAY} from './payments.mjs';
-import {summarize} from './extract.js';
+import {analyze} from './extract.js';
 import {isIP} from 'node:net';
 import {docx} from './export.mjs';
 
 const root=new URL('./',import.meta.url);
 const assets=new Set(['index.html','study.js','deep.js','deep_part2.js','lessons-01.js','lessons-18.js',
-  'lessons-36.js','quiz.js','read.js','app.js','triangle.js','style.css','files.js','wing.svg','route.svg','alg-a-p1.jpg','alg-a-p2.jpg','alg-a-p3.jpg','alg-b-p1.jpg']);
+  'lessons-36.js','quiz.js','read.js','app.js','triangle.js','style.css','files.js','wing.svg','route.svg','alg-a-p1.jpg','alg-a-p2.jpg','alg-a-p3.jpg','alg-b-p1.jpg',
+  'pdfjs/pdf.min.mjs','pdfjs/pdf.worker.min.mjs','pdfjs/LICENSE']);
 const mime={html:'text/html',css:'text/css',js:'text/javascript',mjs:'text/javascript',jpg:'image/jpeg',svg:'image/svg+xml'};
 function fail(status,message){throw Object.assign(new Error(message),{status})}
 async function body(req){
@@ -58,11 +59,9 @@ export function startApp(env, {api=botAPI(env.BOT_TOKEN,env.TELEGRAM_TEST==='1')
     };
     try {
       const url=new URL(req.url,'http://localhost'), route=url.pathname, file=route==='/'?'index.html':route.slice(1);
-      const pdf=/^pdf(?:\.worker)?\.min\.mjs$/.test(file);
-      if(req.method==='GET'&&(assets.has(file)||pdf)){
-        const asset=pdf?new URL('node_modules/pdfjs-dist/build/'+file,root):new URL(file,root);
-        const data=await readFile(asset).catch(()=>fail(404,'Файл не найден.'));
-        res.setHeader('Content-Type',mime[file.split('.').at(-1)]);
+      if(req.method==='GET'&&assets.has(file)){
+        const data=await readFile(new URL(file,root)).catch(()=>fail(404,'Файл не найден.'));
+        res.setHeader('Content-Type',mime[file.split('.').at(-1)]||'text/plain');
         return res.end(data);
       }
       if(req.method==='GET'&&route==='/api/config')return json({live,price,support:live?support:null});
@@ -101,9 +100,9 @@ export function startApp(env, {api=botAPI(env.BOT_TOKEN,env.TELEGRAM_TEST==='1')
         if(typeof name!=='string'||!name.trim()||name.length>220||!['short','full'].includes(detail)||
           !Array.isArray(pages)||!pages.length||pages.length>500||pages.some(p=>typeof p!=='string')||
           pages.reduce((n,p)=>n+p.length,0)>1600000)fail(400,'Нужен текст до 1,6 млн знаков и 500 страниц.');
-        let rows;
-        try{rows=summarize(pages,detail)}catch(e){fail(422,e.message)}
-        const preview={count:rows.length,sample:rows.slice(0,Math.min(3,Math.max(1,Math.floor(rows.length/4)))),price};
+        let rows,preview;
+        try{({rows,preview}=analyze(pages,detail))}catch(e){fail(422,e.message)}
+        preview.price=price;
         if(!live)return json(preview);
         const id=randomKey(), expires=now+DAY;
         db.prepare("INSERT INTO orders (id,owner,price,name,detail,content,state,expires) VALUES (?,?,?,?,?,?,'pending',?)")

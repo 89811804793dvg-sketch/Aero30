@@ -30,6 +30,34 @@ test('Бесплатные карточки восстанавливают ис�
   }
 });
 
+test('Карточка скрывает отдельное слово и сохраняет подчёркивания в терминах',()=>{
+  const {upBuild}=course();
+  const source=['query','ключи','число','ответ'].map(term=>
+    'API pre_checkout_query API_NAME '+term+' в JSON.').join(' ');
+  const cards=upBuild(source+' До _____ идёт пример с уже указанным пропуском.');
+  assert.equal(cards.length,4);
+  for(const card of cards){
+    assert.equal(card.q,'API pre_checkout_query API_NAME _____ в JSON.');
+    assert.equal(card.q.replace('_____',card.a),card.full);
+  }
+});
+
+test('Помощник и список вопросов находят номера от 1 до 52',async()=>{
+  const {$}=course();
+  for(const [query,n] of [['1',1],['Вопрос 2',2],['тема № 9',9],['10',10],['№52',52]]){
+    $('#ai-in').value=$('#search').value=query;
+    await $('#ask').onsubmit({preventDefault(){}});
+    $('#search').oninput();
+    for(const result of [$('#ai-log'),$('#topics-list')]){
+      const links=[...result.innerHTML.matchAll(/data-topic="(\d+)"/g)];
+      assert.deepEqual(links.map(m=>Number(m[1])),[n-1]);
+    }
+  }
+  $('#ai-in').value='вопрос 53';
+  await $('#ask').onsubmit({preventDefault(){}});
+  assert.match($('#ai-log').innerHTML,/от 1 до 52/);
+});
+
 test('52 вопроса отображаются с теорией, примерами, источниками и ответами',()=>{
   const {T,LESSONS,openTopic,$}=course();
   assert.equal(T.length,52);

@@ -31,7 +31,11 @@
       </div>
     </div>
     <div class="grid" id="cards"></div>
-    <footer><button data-go="info">ⓘ О приложении</button><button data-go="orders">Мои покупки →</button></footer>
+    <footer>
+      <button data-go="info">ⓘ О приложении</button>
+      <a id="bot-link" href="https://t.me/Aeronavigatsiabot" target="_blank" rel="noopener noreferrer">Telegram ↗</a>
+      <button data-go="orders" data-live hidden>Мои покупки →</button>
+    </footer>
   </section>
   <section id="scr-plan" class="screen">
     <h1>План на 30 дней</h1>
@@ -107,14 +111,14 @@
       <p id="pricing"></p>
       <p id="handling" class="mut"></p>
       <button id="prepare" class="pri" disabled>Создать предпросмотр</button>
-      <button data-go="orders">Мои покупки</button>
+      <button data-go="orders" data-live hidden>Мои покупки</button>
       <p role="status" id="summary-msg"></p>
     </div>
     <div id="preview"></div>
     <details class="box" id="terms"><summary>Условия и ограничения</summary>
       <p>Один документ до 500 страниц и 1,6 млн знаков. Изображения, сканы без текста и рукописные страницы не распознаются. Таблицы и формулы могут потерять форматирование.</p>
       <p>Алгоритм выделяет предложения, в которых встречаются определения и ключевые термины. Сверяйте результат с оригиналом. Загрузите только материалы, которые вам разрешено обрабатывать, без персональных и конфиденциальных данных.</p>
-      <p>Один платёж открывает скачивание DOCX на 30 дней. Продления и автосписаний нет. Сохраняйте доступ к этому браузеру или аккаунту Mini App.</p><p class="support"></p>
+      <p data-live hidden>Один платёж открывает скачивание DOCX на 30 дней. Продления и автосписаний нет. Сохраняйте доступ к этому браузеру или аккаунту Mini App.</p><p class="support"></p>
     </details>
   </section>
   <section id="scr-orders" class="screen">
@@ -132,7 +136,7 @@
   <section id="scr-info" class="screen">
     <h1>О приложении</h1>
     <p><a class="button" rel="noopener noreferrer" target="_blank" href="https://t.me/Aeronavigatsiabot">Открыть бота в Telegram ↗</a></p>
-    <div class="box"><h2>Aero30</h2><p>Курс для подготовки к зачёту по аэронавигации. Занятия, тесты, задачи и персональные карточки бесплатны. Оплачивается только выгрузка выжимки из вашего файла.</p><button data-go="summary" class="pri">Сделать выжимку</button></div>
+    <div class="box"><h2>Aero30</h2><p>Курс для подготовки к зачёту по аэронавигации. Занятия, тесты, задачи, персональные карточки и предпросмотр выжимки бесплатны. <span data-live hidden>Оплачивается только скачивание выжимки в Word.</span></p><button data-go="summary" class="pri">Сделать выжимку</button></div>
     <div class="box"><h2>Учебные материалы</h2><p>Для вопросов 1–52 сохранена нумерация из navigatsia_sessia. В ссылках «Конспект к зачёту» обозначает выжимку «вот бы не допса 2». В Navigatsia нумерация отличается. Номера страниц указаны по PDF.</p><p>Разборы дополняют пособия СПбГУ ГА и конспекты. Ссылки на источники приведены под каждым ответом. Проверяйте условности и требования на занятиях с преподавателем.</p><p class="mut">Учебные материалы и расчёты не предназначены для планирования и выполнения реальных полётов.</p><p class="support"></p></div>
   </section>
   <section id="scr-triangle" class="screen">

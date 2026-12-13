@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {summarize} from './extract.js';
+import {summarize,analyze} from './extract.js';
 
 function facts(section, count=12) {
   return Array.from({length:count}, (_,i)=>
@@ -64,9 +64,19 @@ test('Восстанавливаются переносы в заголовке 
   assert.match(rows[1].text,/S = V · t\s+t = S \/ V/);
 });
 
+test('Предпросмотр указывает заголовки без ответа и не выдаёт за них текст соседней темы',()=>{
+  const pages=['47. Предыдущий вопрос\n'+facts(1).join('\n'),'48. Пропущенный вопрос\n49. Следующий вопрос\n'+facts(2).join('\n')];
+  const {preview,rows}=analyze(pages);
+  assert.deepEqual(preview.coverage,{total:3,included:2,empty:1,examples:[{title:'48. Пропущенный вопрос',page:2}]});
+  assert.ok(rows.every(r=>!r.title.startsWith('48.')));
+  assert.ok(preview.sample.length<rows.length);
+  assert.ok(!('rows' in preview));
+});
+
 test('При превышении лимита остаются начало, середина и конец',()=>{
   const pages=Array.from({length:220},(_,i)=>'# Район '+i+'\n'+facts(i,4).join(' '));
   const rows=summarize(pages,'short');
+  assert.deepEqual(analyze(pages,'short').preview.coverage,{total:220,included:55,empty:0,examples:[]});
   assert.equal(rows.length,55);
   assert.equal(rows[0].page,1);
   assert.ok(Math.abs(rows[27].page-110)<=1);

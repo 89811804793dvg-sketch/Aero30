@@ -11,18 +11,12 @@ window.readPages = (() => {
 
   let pdfLibrary;
   async function loadPDF() {
-    let lib, worker;
-    try {
-      if (typeof Promise.withResolvers !== 'function') throw new Error();
-      lib = await import('./pdf.min.mjs');
-      worker = new URL('./pdf.worker.min.mjs', document.baseURI).href;
-    } catch {
-      // Для статического сайта, где нет локального пакета PDF.js.
-      const base = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/';
-      lib = await import(base + 'pdf.min.mjs');
-      worker = base + 'pdf.worker.min.mjs';
-    }
-    lib.GlobalWorkerOptions.workerSrc = worker;
+    // У открытой с диска страницы браузер блокирует импорт соседних ES-модулей.
+    const base = location.protocol === 'file:'
+      ? 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/'
+      : new URL('./pdfjs/', document.baseURI).href;
+    const lib = await import(base + 'pdf.min.mjs');
+    lib.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.mjs';
     return lib;
   }
 
