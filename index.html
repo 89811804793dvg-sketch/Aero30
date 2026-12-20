@@ -4,10 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#050506">
-  <title>Aero30 · Аэронавигация</title>
+  <title>Aero30 · Аэронавигация и ГИОН</title>
   <link rel="icon" href="wing.svg">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="nl10.css">
+  <link rel="stylesheet" href="subjects.css">
   <script>try {document.documentElement.dataset.theme = localStorage.aero_theme || 'dark'}catch{}</script>
   <script async src="https://telegram.org/js/telegram-web-app.js?59" id="tg-sdk"></script>
 </head>
@@ -15,15 +16,47 @@
 <main>
   <header>
     <button class="brand" data-go="main" aria-label="Aero30, главное меню">
-      <img src="wing.svg" width="47" height="47" alt=""><span>Aero<strong>30</strong><small>Аэронавигация</small></span>
+      <img src="wing.svg" width="47" height="47" alt=""><span>Aero<strong>30</strong><small id="context">Подготовка к экзаменам</small></span>
     </button>
     <div id="actions">
-      <button id="head-search" aria-label="Поиск по вопросам" title="Поиск по вопросам"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg></button>
+      <button id="head-search" aria-label="Поиск по предметам" title="Поиск по предметам"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg></button>
       <button id="theme" aria-label="Сменить тему" title="Сменить тему"><svg viewBox="0 0 24 24" class="sun"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5m0-14.2-1.5 1.5M6.4 17.6l-1.5 1.5"/></svg><svg viewBox="0 0 24 24" class="moon"><path d="M20 14A9 9 0 0 1 10 4a8.6 8.6 0 1 0 10 10Z"/></svg></button>
     </div>
-    <button class="outline" id="menu" data-go="main" hidden>← Меню</button>
+    <button class="outline" id="menu" hidden>← Назад</button>
   </header>
   <section id="scr-main" class="screen active">
+    <h1>Предметы</h1>
+    <div class="subjects">
+      <button class="subject journey" data-go="air">
+        <span class="flight-art" aria-hidden="true"></span>
+        <strong>Аэронавигация</strong><span>52 вопроса к экзамену<br>Задачи, ЛЗП и НЛ-10</span>
+        <span class="progress-label"><span id="air-status"></span><span aria-hidden="true">→</span></span>
+        <progress id="air-bar" max="30" value="0" aria-label="Пройдено дней"></progress>
+      </button>
+      <button class="subject journey emerald" data-go="gion">
+        <span class="flight-art" aria-hidden="true"></span>
+        <strong>ГИОН</strong><span>Геоинформационные<br>основы навигации</span>
+        <span class="progress-label"><span id="g-status"></span><span aria-hidden="true">→</span></span>
+        <progress id="g-bar" max="62" value="0" aria-label="Пройдено тем"></progress>
+      </button>
+    </div>
+    <h2>Мои инструменты</h2>
+    <div class="grid two">
+      <button class="card" data-go="summary"><span class="tile-title">✨ Выжимки</span><span class="sub">Главное из вашего файла</span></button>
+      <button class="card" data-go="mine"><span class="tile-title">📂 Мои материалы</span><span class="sub">Карточки и тесты по файлу</span></button>
+    </div>
+    <footer>
+      <button data-go="info">ⓘ О приложении</button>
+      <a id="bot-link" href="https://t.me/Aeronavigatsiabot" target="_blank" rel="noopener noreferrer">Telegram ↗</a>
+      <button data-go="orders" data-live hidden>Мои покупки →</button>
+    </footer>
+  </section>
+  <section id="scr-find" class="screen">
+    <h1>Поиск по предметам</h1>
+    <input id="find" type="search" aria-label="Поиск по предметам" placeholder="Например, ортодромия или ЛЗП">
+    <div id="found" aria-live="polite"></div>
+  </section>
+  <section id="scr-air" class="screen">
     <div class="journey">
       <div class="flight-art" aria-hidden="true"></div>
       <div class="flight-text">
@@ -32,11 +65,37 @@
       </div>
     </div>
     <div class="grid" id="cards"></div>
-    <footer>
-      <button data-go="info">ⓘ О приложении</button>
-      <a id="bot-link" href="https://t.me/Aeronavigatsiabot" target="_blank" rel="noopener noreferrer">Telegram ↗</a>
-      <button data-go="orders" data-live hidden>Мои покупки →</button>
-    </footer>
+  </section>
+  <section id="scr-gion" class="screen">
+    <div class="journey emerald">
+      <div class="flight-art" aria-hidden="true"></div>
+      <div class="flight-text"><p id="g-day"></p><h1 id="g-next"></h1><button id="g-continue" class="pri"></button></div>
+    </div>
+    <div class="grid two">
+      <button class="card" data-go="gtopics"><span class="tile-title">📚 Темы</span><span class="sub">6 разделов и 62 конспекта</span></button>
+      <button class="card" data-go="gtest"><span class="tile-title">📝 Тест</span><span class="sub">118 вопросов с разбором</span></button>
+      <button class="card" data-go="glab"><span class="tile-title">📐 Задачи</span><span class="sub">Ортодромия, координаты, время и свет</span></button>
+      <button class="card" id="g-favs"><span class="tile-title">⭐ Избранное</span><span class="sub" id="g-fav-count"></span></button>
+    </div>
+  </section>
+  <section id="scr-gtopics" class="screen">
+    <h1>Темы ГИОН</h1>
+    <input type="search" id="g-search" placeholder="Термин, формула или номер темы" aria-label="Поиск по ГИОН">
+    <div class="tabs" id="g-filter"><button data-filter="all">Все темы</button><button data-filter="todo">Осталось</button><button data-filter="saved">Избранное</button></div>
+    <div id="g-list"></div>
+  </section>
+  <section id="scr-glesson" class="screen"><article id="g-lesson"></article></section>
+  <section id="scr-glab" class="screen">
+    <h1>Задачи ГИОН</h1>
+    <p class="mut">Выберите пример или задайте свои данные. Сначала можно проверить ответ, затем открыть расчёт по шагам.</p>
+    <div id="lab-cards" class="grid two"></div>
+  </section>
+  <section id="scr-gwork" class="screen"><div id="g-work"></div></section>
+  <section id="scr-gtest" class="screen embedded">
+    <iframe title="Тест по ГИОН" data-file="gion-test.html"></iframe>
+  </section>
+  <section id="scr-lzp" class="screen embedded">
+    <iframe title="Тренажёр ЛЗП" data-file="lzp.html"></iframe>
   </section>
   <section id="scr-plan" class="screen">
     <h1>План на 30 дней</h1>
@@ -44,7 +103,8 @@
     <div class="bar"><i id="pb"></i></div><p id="pt"></p><div id="plan"></div>
   </section>
   <section id="scr-topics" class="screen">
-    <h1>Вопросы к зачёту</h1>
+    <h1>Вопросы к экзамену</h1>
+    <p class="mut">ЛЭГВС · II семестр · 52 вопроса</p>
     <input type="search" id="search" autocomplete="off" placeholder="Номер, термин или формула" aria-label="Поиск по темам">
     <div class="tabs"><button class="selected" id="list-mode">Все 52</button><button id="star-mode">Избранное</button><button id="day-mode">По дням</button></div>
     <div id="topics-list"></div>
@@ -53,6 +113,7 @@
   <section id="scr-test" class="screen"><h1>Тесты</h1><div id="test"></div></section>
   <section id="scr-drill" class="screen">
     <h1>Задачи</h1>
+    <button class="lzp-entry" data-go="lzp"><span><strong>Тренажёр ЛЗП</strong><small>12 режимов и тренировка на скорость</small></span><span aria-hidden="true">→</span></button>
     <div id="drill-prompt" hidden></div>
     <details id="nl10">
       <summary>
@@ -187,8 +248,9 @@
   <section id="scr-info" class="screen">
     <h1>О приложении</h1>
     <p><a class="button" rel="noopener noreferrer" target="_blank" href="https://t.me/Aeronavigatsiabot">Открыть бота в Telegram ↗</a></p>
-    <div class="box"><h2>Aero30</h2><p>Курс для подготовки к зачёту по аэронавигации. Занятия, тесты, задачи, персональные карточки и предпросмотр выжимки бесплатны. <span data-live hidden>Оплачивается только скачивание выжимки в Word.</span></p><button data-go="summary" class="pri">Сделать выжимку</button></div>
-    <div class="box"><h2>Учебные материалы</h2><p>Для вопросов 1–52 сохранена нумерация из navigatsia_sessia. В ссылках «Конспект к зачёту» обозначает выжимку «вот бы не допса 2». В Navigatsia нумерация отличается. Номера страниц указаны по PDF.</p><p>Разборы дополняют пособия СПбГУ ГА и конспекты. Ссылки на источники приведены под каждым ответом. Проверяйте условности и требования на занятиях с преподавателем.</p><p class="mut">Учебные материалы и расчёты не предназначены для планирования и выполнения реальных полётов.</p><p class="support"></p></div>
+    <div class="box"><h2>Aero30</h2><p>Подготовка по аэронавигации и ГИОН. Занятия, тесты, задачи, персональные карточки и предпросмотр выжимки бесплатны. <span data-live hidden>Оплачивается только скачивание выжимки в Word.</span></p><button data-go="summary" class="pri">Сделать выжимку</button></div>
+    <div class="box"><h2>ГИОН</h2><p>Темы следуют оглавлению пособия Ю. Н. Сарайского «Геоинформационные основы навигации». Номера страниц относятся к файлу «ГИОН.pdf», слайды — к презентации «ГИОН 1 семестр». Пять спорных вопросов исходного теста доступны отдельно и не влияют на результат.</p></div>
+    <div class="box"><h2>Учебные материалы</h2><p>Вопросы по аэронавигации следуют перечню промежуточной аттестации ЛЭГВС за II семестр. В ссылках «Конспект к зачёту» обозначает выжимку «вот бы не допса 2». В Navigatsia нумерация отличается. Номера страниц указаны по PDF.</p><p>Разборы дополняют пособия СПбГУ ГА и конспекты. Ссылки на источники приведены под каждым ответом. Проверяйте условности и требования на занятиях с преподавателем.</p><p class="mut">Учебные материалы и расчёты не предназначены для планирования и выполнения реальных полётов.</p><p class="support"></p></div>
   </section>
   <section id="scr-triangle" class="screen">
     <button class="text-btn" id="back-triangle">← К расчётам</button>
@@ -217,6 +279,11 @@
 <script src="nl10.js"></script>
 <script src="ruler.js"></script>
 <script src="triangle.js"></script>
+<script src="exam.js"></script>
+<script src="geodesy.js"></script>
+<script src="gion-theory.js"></script>
+<script src="gion-lab.js"></script>
+<script src="gion.js"></script>
 <script src="app.js"></script>
 <script src="files.js"></script>
 </body>

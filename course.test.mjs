@@ -13,9 +13,9 @@ function course(){
   const ctx=createContext({document,URL,localStorage:{getItem:()=>null},window:null});
   ctx.window=ctx;
   ctx.scrollTo=()=>{};
-  for(const name of ['study.js','quiz.js','lessons-01.js','lessons-18.js','lessons-36.js','deep.js','deep_part2.js','triangle.js','app.js'])
+  for(const name of ['study.js','quiz.js','lessons-01.js','lessons-18.js','lessons-36.js','deep.js','deep_part2.js','triangle.js','exam.js','app.js'])
     runInContext(read(name),ctx,{filename:name});
-  return runInContext('({T,Q,DEEP,LESSONS,openTopic,upBuild,$})',ctx);
+  return runInContext('({T,Q,DEEP,LESSONS,EXAM,esc,openTopic,upBuild,$})',ctx);
 }
 
 test('Бесплатные карточки восстанавливают исходные предложения, каждый тест имеет четыре варианта',()=>{
@@ -59,7 +59,8 @@ test('Помощник и список вопросов находят номе�
 });
 
 test('52 вопроса отображаются с теорией, примерами, источниками и ответами',()=>{
-  const {T,LESSONS,openTopic,$}=course();
+  const {T,LESSONS,EXAM,esc,openTopic,$}=course();
+  assert.equal(new Set(EXAM.map(e=>e.title)).size,52);
   assert.equal(T.length,52);
   assert.equal(Object.keys(LESSONS).length,52);
   T.forEach(([title],i)=>{
@@ -70,6 +71,9 @@ test('52 вопроса отображаются с теорией, пример
     openTopic(i);
     const html=$('#topic-view').innerHTML;
     assert.ok(html.includes('Вопрос '+(i+1)+' / 52'));
+    for (const [field,min] of Object.entries({title:10,question:15,detail:200,example:100})){
+      assert.ok(EXAM[i][field].length>=min&&html.includes(esc(EXAM[i][field])),title+' '+field);
+    }
     assert.ok(!html.includes('undefined'));
   });
 });

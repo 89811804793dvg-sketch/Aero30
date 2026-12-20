@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>Тренажёр ЛЗП</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b1220'/%3E%3Cpath d='M50 15 L58 45 L85 55 L58 58 L55 85 L50 60 L45 85 L42 58 L15 55 L42 45 Z' fill='%2338bdf8'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #0b1220; --card: #16243d; --card2: #1b2c49; --line: #243a5e;
+    --text: #e8eefc; --muted: #9fb0cc; --accent: #38bdf8; --accent2: #22d3ee;
+    --ok: #22c55e; --bad: #ef4444; --warn: #f59e0b; --gold: #fbbf24;
+    --btn-bg1: #1c2f4f; --btn-bg2: #152641; --shadow: 0 8px 24px rgba(0,0,0,0.4);
+    --cloud-color: rgba(255, 255, 255, 0.06);
+  }
+  body.theme-light {
+    --bg: #eef4fb; --card: #ffffff; --card2: #f3f8ff; --line: #c9dcf5;
+    --text: #0b1a33; --muted: #4b5e7d; --accent: #0284c7; --accent2: #0ea5e9;
+    --ok: #16a34a; --bad: #dc2626; --warn: #d97706; --gold: #ca8a04;
+    --btn-bg1: #e3f0ff; --btn-bg2: #d3e6ff;
+    --cloud-color: rgba(0, 0, 0, 0.05);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0; padding: 0; height: 100%; overflow: hidden;
+  }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text);
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    min-height: 100dvh; display: flex; flex-direction: column; touch-action: manipulation;
+    transition: background 0.3s, color 0.3s;
+  }
+
+  /* Анимированный фон: самолеты и облака */
+  .bg-anim {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+    background: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.08) 0%, transparent 60%);
+  }
+
+  .bg-plane {
+    position: absolute; width: 40px; height: 40px; color: var(--accent); opacity: 0.15;
+    animation: fly linear infinite; filter: drop-shadow(0 0 10px var(--accent));
+  }
+  .bg-plane svg { width: 100%; height: 100%; fill: currentColor; }
+
+  .bg-plane.p1 { top: 5%; animation-duration: 25s; animation-delay: 0s; transform: scale(1); }
+  .bg-plane.p2 { top: 20%; animation-duration: 35s; animation-delay: -5s; transform: scale(0.6); opacity: 0.1; }
+  .bg-plane.p3 { top: 35%; animation-duration: 20s; animation-delay: -12s; transform: scale(0.8); }
+  .bg-plane.p4 { top: 50%; animation-duration: 40s; animation-delay: -20s; transform: scale(1.2); opacity: 0.08; }
+  .bg-plane.p5 { top: 65%; animation-duration: 28s; animation-delay: -8s; transform: scale(0.7); opacity: 0.12; }
+  .bg-plane.p6 { top: 80%; animation-duration: 45s; animation-delay: -15s; transform: scale(1.1); opacity: 0.1; }
+  .bg-plane.p7 { top: 15%; animation-duration: 30s; animation-delay: -3s; transform: scale(0.9); opacity: 0.13; }
+  .bg-plane.p8 { top: 70%; animation-duration: 22s; animation-delay: -18s; transform: scale(0.5); opacity: 0.2; }
+
+  @keyframes fly {
+    0% { transform: translate(-20vw, 0) rotate(45deg); }
+    100% { transform: translate(120vw, 0) rotate(45deg); }
+  }
+
+  .bg-glow {
+    position: absolute; width: 300px; height: 300px; border-radius: 50%; filter: blur(80px);
+    background: var(--accent); opacity: 0.1; animation: pulse-glow 8s ease-in-out infinite alternate;
+  }
+  .bg-glow.g1 { top: -100px; left: -100px; }
+  .bg-glow.g2 { bottom: -100px; right: -100px; background: var(--accent2); animation-delay: -4s; }
+  @keyframes pulse-glow { 0% { transform: scale(1); opacity: 0.05; } 100% { transform: scale(1.5); opacity: 0.15; } }
+
+  /* Облака */
+  .bg-cloud {
+    position: absolute; width: 120px; height: 60px; background: var(--cloud-color);
+    border-radius: 50px; filter: blur(10px); animation: float-cloud linear infinite;
+  }
+  .bg-cloud::before, .bg-cloud::after {
+    content: ''; position: absolute; background: inherit; border-radius: 50%;
+  }
+  .bg-cloud::before { width: 60px; height: 60px; top: -20px; left: 15px; }
+  .bg-cloud::after { width: 80px; height: 50px; top: -10px; right: 10px; }
+
+  .bg-cloud.c1 { top: 12%; animation-duration: 45s; animation-delay: 0s; transform: scale(1); }
+  .bg-cloud.c2 { top: 42%; animation-duration: 60s; animation-delay: -15s; transform: scale(1.5); opacity: 0.7; }
+  .bg-cloud.c3 { top: 68%; animation-duration: 35s; animation-delay: -25s; transform: scale(0.8); }
+  .bg-cloud.c4 { top: 85%; animation-duration: 50s; animation-delay: -10s; transform: scale(1.2); opacity: 0.5; }
+  .bg-cloud.c5 { top: 25%; animation-duration: 55s; animation-delay: -30s; transform: scale(1.3); opacity: 0.6; }
+  .bg-cloud.c6 { top: 55%; animation-duration: 40s; animation-delay: -5s; transform: scale(0.9); }
+
+  @keyframes float-cloud {
+    0% { transform: translateX(-200px); }
+    100% { transform: translateX(100vw); }
+  }
+
+  /* Основной контейнер с прокруткой */
+  .app {
+    position: relative; z-index: 1; width: 100%; max-width: 540px; margin: 0 auto; padding: 12px;
+    flex: 1; display: flex; flex-direction: column; gap: 12px;
+    height: 100dvh; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+  }
+  .app::-webkit-scrollbar { width: 6px; }
+  .app::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+  .app::-webkit-scrollbar-track { background: transparent; }
+
+  .screen { display: none; flex-direction: column; gap: 12px; flex: 1; }
+  .screen.active { display: flex; animation: slideUp 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+
+  .header { display: flex; justify-content: space-between; align-items: center; padding: 0 4px; }
+  .logo { font-weight: 800; font-size: 13px; color: var(--muted); letter-spacing: 1px; display: flex; align-items: center; gap: 6px; }
+  .logo::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+  .icon-btn { background: var(--card); border: 1px solid var(--line); color: var(--text); width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.2s; }
+  .icon-btn:active { transform: scale(0.9); }
+  .icon-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+  .card { background: linear-gradient(180deg, var(--card), var(--card2)); border: 1px solid var(--line); border-radius: 16px; padding: 16px; box-shadow: var(--shadow); animation: fadeIn 0.4s ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .btn { width: 100%; min-height: 52px; border-radius: 12px; border: none; background: linear-gradient(180deg, var(--accent2), var(--accent)); color: #04121f; font-size: 16px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: transform 0.1s, filter 0.2s; position: relative; overflow: hidden; }
+  .btn:active { transform: scale(0.97); filter: brightness(0.9); }
+  .btn.secondary { background: var(--card); color: var(--text); border: 1px solid var(--line); }
+  .btn.danger { background: linear-gradient(180deg, #f87171, #ef4444); color: #2a0606; }
+
+  .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .menu-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; text-align: left; color: var(--text); transition: transform 0.2s, border-color 0.2s; position: relative; overflow: hidden; }
+  .menu-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .menu-card:active { transform: scale(0.96); }
+  .mc-icon { width: 32px; height: 32px; border-radius: 8px; background: var(--card2); color: var(--accent); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .mc-icon svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; }
+  .mc-title { font-size: 13px; font-weight: 700; line-height: 1.2; }
+  .mc-desc { font-size: 11px; color: var(--muted); line-height: 1.3; }
+  .menu-card.wide { grid-column: span 2; flex-direction: row; align-items: center; gap: 12px; padding: 14px; }
+
+  .params { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .param { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 4px; text-align: center; animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
+  .param:nth-child(1) { animation-delay: 0.05s; }
+  .param:nth-child(2) { animation-delay: 0.1s; }
+  .param:nth-child(3) { animation-delay: 0.15s; }
+  @keyframes popIn { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+
+  .param .k { font-size: 10px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+  .param .v { font-size: 24px; font-weight: 800; margin-top: 4px; }
+  .param .v.sm { font-size: 16px; }
+
+  .answers { display: flex; flex-direction: column; gap: 10px; margin-top: auto; }
+  .answers .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .answers .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .answer-btn { flex: 1; min-height: 60px; background: linear-gradient(180deg, var(--btn-bg1), var(--btn-bg2)); border: 1px solid var(--line); border-radius: 12px; color: var(--text); font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 8px; text-align: center; transition: transform 0.1s; animation: slideUp 0.3s ease backwards; }
+  .answer-btn:nth-child(1) { animation-delay: 0.1s; }
+  .answer-btn:nth-child(2) { animation-delay: 0.15s; }
+  .answer-btn:nth-child(3) { animation-delay: 0.2s; }
+  .answer-btn:active { transform: scale(0.95); }
+  .answer-btn.correct { background: #15803d; border-color: #22c55e; color: white; animation: pop 0.3s; }
+  .answer-btn.wrong { background: #991b1b; border-color: #ef4444; color: white; animation: shake 0.3s; }
+  .answer-btn[disabled] { opacity: 0.9; cursor: default; }
+
+  @keyframes pop { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+  .progress-wrap { height: 8px; background: var(--card2); border-radius: 4px; overflow: hidden; margin-top: 10px; }
+  .progress-bar { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent2), var(--accent)); transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 0 10px var(--accent); }
+
+  .feedback { min-height: 20px; text-align: center; font-weight: 700; color: var(--muted); display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .feedback.ok { color: var(--ok); animation: scaleIn 0.3s; }
+  .feedback.bad { color: var(--bad); animation: scaleIn 0.3s; }
+  @keyframes scaleIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  .explain { background: var(--card2); padding: 10px; border-radius: 10px; font-size: 12px; line-height: 1.5; display: none; margin-top: 8px; }
+  .explain.show { display: block; }
+  .explain b { color: var(--text); }
+
+  /* Кнопка Далее */
+  .btn-next {
+    display: none; margin-top: 10px; background: var(--accent); color: #04121f;
+  }
+  .btn-next.show { display: flex; animation: slideUp 0.3s ease; }
+
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 100; backdrop-filter: blur(4px); }
+  .modal.show { display: flex; animation: fadeIn 0.2s; }
+  .modal-content { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 16px; animation: popIn 0.3s; }
+  .modal-content h3 { margin: 0; }
+  .modal-actions { display: flex; gap: 10px; }
+
+  .grid-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat { background: var(--card2); padding: 10px; border-radius: 10px; text-align: center; }
+  .stat .k { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+  .stat .v { font-size: 20px; font-weight: 800; margin-top: 4px; }
+
+  .segmented { display: flex; gap: 6px; margin-top: 6px; }
+  .segmented button { flex: 1; min-height: 44px; border-radius: 10px; background: var(--card2); border: 1px solid var(--line); color: var(--text); font-weight: 600; cursor: pointer; transition: 0.2s; }
+  .segmented button.active { background: var(--accent); border-color: var(--accent); color: #04121f; }
+
+  .ach-list { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 8px; }
+  .ach { background: var(--card2); padding: 10px; border-radius: 10px; opacity: 0.4; display: flex; align-items: center; gap: 12px; transition: 0.3s; }
+  .ach.unlocked { opacity: 1; border: 1px solid var(--gold); }
+  .ach-icon { width: 24px; height: 24px; color: var(--muted); flex-shrink: 0; }
+  .ach-icon svg { width: 100%; height: 100%; fill: currentColor; }
+  .ach.unlocked .ach-icon { color: var(--gold); }
+  .ach-name { font-size: 13px; font-weight: 700; }
+  .ach-desc { font-size: 11px; color: var(--muted); }
+</style>
+</head>
+<body><!-- Анимированный фон -->
+<div class="bg-anim">
+  <div class="bg-glow g1"></div>
+  <div class="bg-glow g2"></div>
+
+  <div class="bg-plane p1"><svg viewBox="0 0 24 24"><path d="M12 2 L14 10 L22 13 L14 14 L12 22 L10 14 L2 13 L10 10 Z"/></svg></div>
+  <div class="bg-plane p2"><svg viewBox="0 0 24 24"><path d="M12 2 L14 10 L22 13 L14 14 L12 22 L10 14 L2 13 L10 10 Z"/></svg></div>
+  <div class="bg-plane p3"><svg viewBox="0 0 24 24"><path d="M12 2 L14 10 L22 13 L14 14 L12 22 L10 14 L2 13 L10 10 Z"/></svg></div>
+  <div class="bg-plane p4"><svg viewBox="0 0 24 24"><path d="M12 2 L14 10 L22 13 L14 14 L12 22 L10 14 L2 13 L10 10 Z"/></svg></div>
+  <div class="bg-plane p5"><svg viewBox="0 0 24 24"><path d="M12 2 L14 10 L22 13 L14 14 L12 22 L10 14 L2 13 L10 10 Z"/></svg></div>
+  <div class="bg-plane p6"><svg viewBox="0 0 24 24"><path d="M12 2 L14 10 L22 13 L14 14 L12 22 L10 14 L2 13 L10 10 Z"/></svg></div>
+  <div class="bg-plane p7"><svg viewBox="0 0 24 24"><path d="M12 2 L14 10 L22 13 L14 14 L12 22 L10 14 L2 13 L10 10 Z"/></svg></div>
+  <div class="bg-plane p8"><svg viewBox="0 0 24 24"><path d="M12 2 L14 10 L22 13 L14 14 L12 22 L10 14 L2 13 L10 10 Z"/></svg></div>
+
+  <div class="bg-cloud c1"></div>
+  <div class="bg-cloud c2"></div>
+  <div class="bg-cloud c3"></div>
+  <div class="bg-cloud c4"></div>
+  <div class="bg-cloud c5"></div>
+  <div class="bg-cloud c6"></div>
+</div>
+
+<div class="app">
+  <div class="header">
+    <div class="logo">LZP TRAINER</div>
+    <div style="display:flex; gap:8px;">
+      <button class="icon-btn" id="btn-theme" aria-label="Тема">
+        <svg id="ico-theme" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-home" aria-label="Меню">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Меню -->
+  <div class="screen active" id="scr-menu">
+    <div class="card" style="padding: 14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div style="font-size:12px; color:var(--muted);">Профиль пилота</div>
+          <div style="font-size:18px; font-weight:800;" id="lvl-name">Новичок</div>
+        </div>
+        <div style="width:40px; height:40px; background:var(--accent); border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:900; color:#04121f; box-shadow:0 0 15px rgba(56,189,248,0.4);" id="lvl-rank">1</div>
+      </div>
+      <div style="font-size:11px; color:var(--muted); margin-top:10px;" id="lvl-xp">0 / 100 XP</div>
+      <div class="progress-wrap" style="margin-top:4px;"><div class="progress-bar" id="lvl-bar"></div></div>
+    </div>
+
+    <div class="menu-grid">
+      <button class="menu-card" onclick="openSetup('classic')">
+        <div class="mc-icon"><svg viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="12" y1="3" x2="12" y2="21"/></svg></div>
+        <div class="mc-title">Классика ЛЗП</div>
+        <div class="mc-desc">Слева / справа / на ЛЗП</div>
+      </button>
+      <button class="menu-card" onclick="openSetup('reverse')">
+        <div class="mc-icon"><svg viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg></div>
+        <div class="mc-title">Обратная</div>
+        <div class="mc-desc">Найти ЗМПУ</div>
+      </button>
+      <button class="menu-card" onclick="openSetup('cardinal')">
+        <div class="mc-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></div>
+        <div class="mc-title">Стороны света</div>
+        <div class="mc-desc">Курс → сторона</div>
+      </button>
+      <button class="menu-card" onclick="openSetup('backcourse')">
+        <div class="mc-icon"><svg viewBox="0 0 24 24"><path d="M12 2v20"/><polyline points="6 8 12 2 18 8"/></svg></div>
+        <div class="mc-title">Обратный курс</div>
+        <div class="mc-desc">Курс + 180°</div>
+      </button>
+      <button class="menu-card" onclick="openSetup('mps')">
+        <div class="mc-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <div class="mc-title">МПР и МПС</div>
+        <div class="mc-desc">Переход пеленгов</div>
+      </button>
+      <button class="menu-card" onclick="openSetup('decl')">
+        <div class="mc-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="3" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="3" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="21" y2="12"/></svg></div>
+        <div class="mc-title">Склонение</div>
+        <div class="mc-desc">ИК ↔ МК</div>
+      </button>
+      <button class="menu-card" onclick="openSetup('wind')">
+        <div class="mc-icon"><svg viewBox="0 0 24 24"><path d="M9.59 4.59A2 2 0 1 1 11 8H2M12.59 19.41A2 2 0 1 0 14 16H2M17.73 7.73A2.5 2.5 0 1 1 19.5 12H2"/></svg></div>
+        <div class="mc-title">Ветер и снос</div>
+        <div class="mc-desc">Угол сноса</div>
+      </button>
+      <button class="menu-card" onclick="openSetup('vor')">
+        <div class="mc-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div>
+        <div class="mc-title">VOR / РСБН</div>
+        <div class="mc-desc">Радиал</div>
+      </button>
+      <button class="menu-card" onclick="openSetup('dme')">
+        <div class="mc-icon"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-9 4 18 3-9h4"/></svg></div>
+        <div class="mc-title">DME</div>
+        <div class="mc-desc">Расстояние</div>
+      </button>
+      <button class="menu-card" onclick="openSetup('glide')">
+        <div class="mc-icon"><svg viewBox="0 0 24 24"><path d="M3 20 L21 20 M3 20 L15 8 L21 20"/><path d="M15 8 L15 3"/></svg></div>
+        <div class="mc-title">Ось ВПП</div>
+        <div class="mc-desc">Отклонение курса</div>
+      </button>
+      <button class="menu-card" onclick="openSetup('time')">
+        <div class="mc-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        <div class="mc-title">Время</div>
+        <div class="mc-desc">S, W, t</div>
+      </button>
+      <button class="menu-card" onclick="openSetup('fuel')">
+        <div class="mc-icon"><svg viewBox="0 0 24 24"><path d="M3 22h12V4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v18z"/><line x1="3" y1="10" x2="15" y2="10"/><path d="M18 8l3 3v8a2 2 0 0 1-2 2h-4"/></svg></div>
+        <div class="mc-title">Топливо</div>
+        <div class="mc-desc">Расход</div>
+      </button>
+    </div>
+
+    <button class="menu-card wide" onclick="startSpeedrun()">
+      <div class="mc-icon" style="color:var(--warn); background:rgba(245,158,11,0.15);"><svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+      <div style="flex:1;">
+        <div class="mc-title">На скорость</div>
+        <div class="mc-desc">60 секунд</div>
+      </div>
+    </button>
+
+    <div class="menu-grid">
+      <button class="menu-card" onclick="showAch()">
+        <div class="mc-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M9 13.5V22l3-2 3 2v-8.5"/></svg></div>
+        <div class="mc-title">Достижения</div>
+      </button>
+      <button class="menu-card" onclick="showStats()">
+        <div class="mc-icon"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+        <div class="mc-title">Статистика</div>
+      </button>
+    </div>
+  </div>
+
+  <!-- Настройки -->
+  <div class="screen" id="scr-setup">
+    <div class="card">
+      <h2 id="setup-title" style="margin:0; font-size:18px;">Настройка</h2>
+    </div>
+    <div class="card">
+      <div id="grp-count">
+        <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase;">Кол-во задач</div>
+        <div class="segmented" id="seg-count">
+          <button onclick="setCount(10)">10</button>
+          <button onclick="setCount(20)" class="active">20</button>
+          <button onclick="setCount(30)">30</button>
+        </div>
+      </div>
+      <div id="grp-flight" style="margin-top:12px;">
+        <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase;">Режим</div>
+        <div class="segmented" id="seg-flight">
+          <button onclick="setFlight('to')">На РС</button>
+          <button onclick="setFlight('from')">От РС</button>
+          <button onclick="setFlight('mixed')" class="active">Смеш.</button>
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase;">Разбор</div>
+        <div class="segmented" id="seg-explain">
+          <button onclick="setExplain(false)" class="active">Коротко</button>
+          <button onclick="setExplain(true)">С формулами</button>
+        </div>
+      </div>
+    </div>
+    <div style="flex:1;"></div>
+    <button class="btn" onclick="startGame()">Начать</button>
+    <button class="btn secondary" onclick="showScreen('scr-menu')">Назад</button>
+  </div>
+
+  <!-- Игра -->
+  <div class="screen" id="scr-game">
+    <div class="card" style="padding:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div style="font-size:12px; color:var(--muted);" id="game-prog-label">Задача 1 / 20</div>
+          <div style="font-size:12px; color:var(--muted);" id="game-score-label">Правильно: 0</div>
+        </div>
+        <button class="btn secondary" style="width:auto; min-height:36px; padding:0 12px; font-size:12px;" onclick="showScreen('scr-menu')">Выйти</button>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" id="game-bar"></div></div>
+    </div>
+
+    <div class="params" id="game-params"></div>
+    <div style="text-align:center; font-size:14px; color:var(--muted); margin-top:4px;" id="game-question">Вопрос</div>
+
+    <div class="feedback" id="game-feedback"></div>
+    <div class="explain" id="game-explain"></div>
+
+    <div class="answers" id="game-answers"></div>
+
+    <!-- Кнопка Далее: появляется после ответа, чтобы можно было спокойно прочитать разбор -->
+    <button class="btn btn-next" id="btn-next" onclick="nextTask()">Далее</button>
+  </div>
+
+  <!-- Результат -->
+  <div class="screen" id="scr-result">
+    <div class="card" style="text-align:center;">
+      <h2 id="res-title" style="margin:0;">Результат</h2>
+      <p style="color:var(--muted); margin:6px 0 0 0;" id="res-sub"></p>
+    </div>
+    <div class="card">
+      <div class="grid-stats">
+        <div class="stat"><div class="k">Правильно</div><div class="v" id="res-correct">0</div></div>
+        <div class="stat"><div class="k">Процент</div><div class="v" id="res-percent">0%</div></div>
+      </div>
+    </div>
+    <div style="flex:1;"></div>
+    <button class="btn" onclick="startGame()">Ещё раз</button>
+    <button class="btn secondary" onclick="showScreen('scr-menu')">В меню</button>
+  </div>
+
+  <!-- Достижения -->
+  <div class="screen" id="scr-ach">
+    <div class="card"><h2 style="margin:0;">Достижения</h2></div>
+    <div class="card"><div class="ach-list" id="ach-list"></div></div>
+    <div style="flex:1;"></div>
+    <button class="btn secondary" onclick="showScreen('scr-menu')">Назад</button>
+  </div>
+
+  <!-- Статистика -->
+  <div class="screen" id="scr-stats">
+    <div class="card"><h2 style="margin:0;">Статистика</h2></div>
+    <div class="card" id="stats-list"></div>
+    <div style="flex:1;"></div>
+    <button class="btn secondary" onclick="showScreen('scr-menu')">Назад</button>
+  </div>
+</div><script>
+(function() {
+  "use strict";
+
+  var ICO = {
+    check: '<svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;"><polyline points="20 6 9 17 4 12"/></svg>',
+    cross: '<svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+    star: '<svg viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 15 18.5 22 12 18.5 5.5 22 7 15 2 9.5 9 9" fill="currentColor"/></svg>',
+    trophy: '<svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;"><path d="M6 3h12v6a6 6 0 0 1-12 0V3z"/><path d="M6 5H3a3 3 0 0 0 3 3"/><path d="M18 5h3a3 3 0 0 1-3 3"/><path d="M12 15v5"/><path d="M9 23h6"/></svg>'
+  };
+
+  function norm(a) { return ((a % 360) + 360) % 360; }
+  function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+  function pick(arr) { return arr[randInt(0, arr.length - 1)]; }
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function circCompare(a, b) {
+    a = norm(a); b = norm(b);
+    if (a === b) return 0;
+    var cw = (b - a + 360) % 360;
+    return cw < 180 ? -1 : 1;
+  }
+
+  var state = {
+    mode: "classic", count: 20, flight: "mixed", explain: false,
+    tasks: [], cur: 0, score: 0, locked: false, history: [], startTime: 0, taskStart: 0
+  };
+  var user = { xp: 0, ach: {}, stats: {} };
+
+  function loadData() {
+    try {
+      user.xp = parseInt(localStorage.getItem("lzp_xp") || "0", 10);
+      user.ach = JSON.parse(localStorage.getItem("lzp_ach") || "{}");
+      user.stats = JSON.parse(localStorage.getItem("lzp_stats") || "{}");
+    } catch(e) {}
+  }
+  function saveData() {
+    try {
+      localStorage.setItem("lzp_xp", String(user.xp));
+      localStorage.setItem("lzp_ach", JSON.stringify(user.ach));
+      localStorage.setItem("lzp_stats", JSON.stringify(user.stats));
+    } catch(e) {}
+  }
+
+  function getLevel(xp) {
+    var lvls = [
+      {min:0, n:"Новичок", r:1},
+      {min:100, n:"Курсант", r:2},
+      {min:300, n:"Стажёр", r:3},
+      {min:600, n:"2-й пилот", r:4},
+      {min:1000, n:"1-й пилот", r:5},
+      {min:1500, n:"КВС", r:6}
+    ];
+    var cur = lvls[0];
+    for (var i=0; i<lvls.length; i++) { if (xp >= lvls[i].min) cur = lvls[i]; }
+    return cur;
+  }
+
+  function nextLevel(xp) {
+    var lvls = [100, 300, 600, 1000, 1500, 999999];
+    for (var i=0; i<lvls.length; i++) { if (xp < lvls[i]) return lvls[i]; }
+    return 999999;
+  }
+
+  function renderLevel() {
+    var lvl = getLevel(user.xp);
+    var nxt = nextLevel(user.xp);
+    var elR = document.getElementById("lvl-rank");
+    if (elR) elR.textContent = lvl.r;
+    var elN = document.getElementById("lvl-name");
+    if (elN) elN.textContent = lvl.n;
+    var elX = document.getElementById("lvl-xp");
+    if (elX) elX.textContent = user.xp + " / " + nxt + " XP";
+    var elB = document.getElementById("lvl-bar");
+    if (elB) elB.style.width = Math.min(100, (user.xp / nxt) * 100) + "%";
+  }
+
+  function addXP(n) {
+    user.xp += n;
+    saveData();
+    renderLevel();
+  }
+
+  function unlockAch(id) {
+    if (!user.ach[id]) {
+      user.ach[id] = true;
+      saveData();
+    }
+  }  /* --- Генераторы задач --- */
+
+  function genClassic() {
+    var f = state.flight === "mixed" ? (Math.random() < 0.5 ? "to" : "from") : state.flight;
+    var mk = randInt(0, 359);
+    var kur = f === "to" ? norm(randInt(-10, 10)) : norm(randInt(170, 190));
+    var desired = pick(["left", "right", "on"]);
+    var zmpu;
+
+    if (f === "to") {
+      var mpr = norm(mk + kur);
+      if (desired === "on") zmpu = mpr;
+      else if (desired === "left") zmpu = norm(mpr - randInt(5, 40));
+      else zmpu = norm(mpr + randInt(5, 40));
+    } else {
+      var raw = mk + kur;
+      var mps = norm(raw > 180 ? raw - 180 : raw + 180);
+      if (desired === "on") zmpu = mps;
+      else if (desired === "left") zmpu = norm(mps + randInt(5, 40));
+      else zmpu = norm(mps - randInt(5, 40));
+    }
+
+    var actual;
+    if (f === "to") {
+      var cmp = circCompare(norm(mk + kur), zmpu);
+      actual = cmp === 0 ? "on" : cmp === 1 ? "left" : "right";
+    } else {
+      var raw2 = mk + kur;
+      var mps2 = norm(raw2 > 180 ? raw2 - 180 : raw2 + 180);
+      var cmp2 = circCompare(mps2, zmpu);
+      actual = cmp2 === 0 ? "on" : cmp2 === -1 ? "left" : "right";
+    }
+
+    var expl = [];
+    if (f === "to") {
+      expl.push("МПР = МК + КУР = " + mk + "° + " + kur + "° = " + norm(mk + kur) + "°");
+      expl.push(actual === "on" ? "МПР = ЗМПУ (" + Math.round(zmpu) + "°) → на ЛЗП" :
+                (actual === "left" ? "МПР правее ЗМПУ (" + Math.round(zmpu) + "°) → ВС слева" : "МПР левее ЗМПУ (" + Math.round(zmpu) + "°) → ВС справа"));
+    } else {
+      var raw3 = mk + kur;
+      var mps3 = norm(raw3 > 180 ? raw3 - 180 : raw3 + 180);
+      expl.push("МПС = МК + КУР " + (raw3 > 180 ? "− 180°" : "+ 180°") + " = " + Math.round(mps3) + "°");
+      expl.push(actual === "on" ? "МПС = ЗМПУ (" + Math.round(zmpu) + "°) → на ЛЗП" :
+                (actual === "left" ? "МПС левее ЗМПУ (" + Math.round(zmpu) + "°) → ВС слева" : "МПС правее ЗМПУ (" + Math.round(zmpu) + "°) → ВС справа"));
+    }
+
+    return {
+      params: [
+        { n: "ЗМПУ", v: Math.round(zmpu) + "°" },
+        { n: "МК", v: Math.round(mk) + "°" },
+        { n: "КУР", v: Math.round(kur) + "°" }
+      ],
+      q: "Где ВС относительно ЛЗП? (" + (f === "to" ? "на РС" : "от РС") + ")",
+      ans: [{ k: "left", t: "Слева" }, { k: "right", t: "Справа" }, { k: "on", t: "На ЛЗП" }],
+      correct: actual,
+      expl: expl
+    };
+  }
+
+  function genReverse() {
+    var f = state.flight === "mixed" ? (Math.random() < 0.5 ? "to" : "from") : state.flight;
+    var mk = randInt(0, 359), kur = randInt(0, 359);
+    var pos = pick(["left", "right", "on"]);
+    var zmpu;
+
+    if (f === "to") {
+      var mpr = norm(mk + kur);
+      if (pos === "on") zmpu = mpr;
+      else if (pos === "left") zmpu = norm(mpr - randInt(10, 40));
+      else zmpu = norm(mpr + randInt(10, 40));
+    } else {
+      var raw = mk + kur;
+      var mps = norm(raw > 180 ? raw - 180 : raw + 180);
+      if (pos === "on") zmpu = mps;
+      else if (pos === "left") zmpu = norm(mps + randInt(10, 40));
+      else zmpu = norm(mps - randInt(10, 40));
+    }
+
+    var base = f === "to" ? mpr : mps;
+    var correctVal = Math.round(zmpu) + "°";
+    var opts = shuffle([correctVal, pos === "on" ? norm(base + 30) + "°" : base + "°", norm(2 * base - zmpu - (pos === "on" ? 30 : 0)) + "°"]);
+    var ans = [], correctKey = "";
+    for (var i = 0; i < opts.length; i++) {
+      ans.push({ k: "o" + i, t: opts[i] });
+      if (opts[i] === correctVal) correctKey = "o" + i;
+    }
+
+    return {
+      params: [
+        { n: "МК", v: Math.round(mk) + "°" },
+        { n: "КУР", v: Math.round(kur) + "°" },
+        { n: "Позиция", v: pos === "left" ? "Слева" : pos === "right" ? "Справа" : "На ЛЗП", small: true }
+      ],
+      q: "Какой ЗМПУ даёт это положение? (" + (f === "to" ? "на РС" : "от РС") + ")",
+      ans: ans,
+      correct: correctKey,
+      expl: [(f === "to" ? "МПР = МК + КУР" : "МПС = МК + КУР + 180°") + " = " + base + "°", "Разность пеленга и ЗМПУ по кратчайшей дуге " + (norm(base - zmpu + 180) - 180) + "°. ЗМПУ = " + correctVal]
+    };
+  }
+
+  function genCardinal() {
+    var deg = randInt(0, 359);
+    var names = ["север", "северо-восток", "восток", "юго-восток", "юг", "юго-запад", "запад", "северо-запад"];
+    var idx = Math.round(norm(deg) / 45) % 8;
+    var correct = names[idx];
+    var pool = names.filter(function(n) { return n !== correct; });
+    var uniq = shuffle([correct, ...shuffle(pool).slice(0, 3)]);
+    var ans = [], correctKey = "";
+    for (var j = 0; j < uniq.length; j++) {
+      ans.push({ k: "o" + j, t: uniq[j] });
+      if (uniq[j] === correct) correctKey = "o" + j;
+    }
+    return {
+      params: [{ n: "Курс", v: deg + "°" }],
+      q: "Куда летит ВС?",
+      ans: ans,
+      correct: correctKey,
+      expl: ["Курс " + deg + "° = " + correct]
+    };
+  }
+
+  function genBackCourse() {
+    var deg = randInt(0, 359), back = norm(deg + 180);
+    var correct = Math.round(back) + "°";
+    var opts = shuffle([correct, Math.round(norm(back + 30)) + "°", Math.round(norm(back - 30)) + "°"]);
+    var ans = [], correctKey = "";
+    for (var i = 0; i < opts.length; i++) {
+      ans.push({ k: "o" + i, t: opts[i] });
+      if (opts[i] === correct) correctKey = "o" + i;
+    }
+    return {
+      params: [{ n: "Курс", v: deg + "°" }],
+      q: "Обратный курс?",
+      ans: ans,
+      correct: correctKey,
+      expl: ["Курс + 180° = " + deg + "° + 180° = " + Math.round(deg + 180) + "° → " + Math.round(back) + "°"]
+    };
+  }  function genMPS() {
+    var mk = randInt(0, 359), kur = randInt(0, 359), isMPR = Math.random() < 0.5;
+    var val = isMPR ? norm(mk + kur) : norm((mk + kur) > 180 ? (mk + kur) - 180 : (mk + kur) + 180);
+    var correct = Math.round(val) + "°";
+    var opts = shuffle([correct, Math.round(norm(val + 40)) + "°", Math.round(norm(val - 40)) + "°"]);
+    var ans = [], correctKey = "";
+    for (var i = 0; i < opts.length; i++) {
+      ans.push({ k: "o" + i, t: opts[i] });
+      if (opts[i] === correct) correctKey = "o" + i;
+    }
+    return {
+      params: [{ n: "МК", v: mk + "°" }, { n: "КУР", v: kur + "°" }],
+      q: "Чему равен " + (isMPR ? "МПР" : "МПС") + "?",
+      ans: ans,
+      correct: correctKey,
+      expl: ["Формула: " + (isMPR ? "МПР = МК + КУР" : "МПС = МК + КУР " + ((mk + kur) > 180 ? "− 180°" : "+ 180°")) + " = " + Math.round(val) + "°"]
+    };
+  }
+
+  function genDecl() {
+    var dm = randInt(1, 15) * (Math.random() < 0.5 ? 1 : -1), val = randInt(0, 359), isMagToTrue = Math.random() < 0.5;
+    var correctVal = norm(isMagToTrue ? val + dm : val - dm);
+    var correct = Math.round(correctVal) + "°";
+    var opts = shuffle([correct, Math.round(norm(correctVal + 20)) + "°", Math.round(norm(correctVal - 20)) + "°"]);
+    var ans = [], correctKey = "";
+    for (var i = 0; i < opts.length; i++) {
+      ans.push({ k: "o" + i, t: opts[i] });
+      if (opts[i] === correct) correctKey = "o" + i;
+    }
+    var dmStr = (dm > 0 ? "+" : "") + dm + "°";
+    return {
+      params: [{ n: isMagToTrue ? "МК" : "ИК", v: val + "°" }, { n: "ΔМ", v: dmStr }],
+      q: "Найти " + (isMagToTrue ? "ИК" : "МК"),
+      ans: ans,
+      correct: correctKey,
+      expl: [
+        "ΔМ = " + dmStr + " (" + (dm > 0 ? "восточное" : "западное") + ")",
+        (isMagToTrue ? "ИК = МК + ΔМ" : "МК = ИК - ΔМ") + " = " + Math.round(correctVal) + "°"
+      ]
+    };
+  }
+
+  function genWind() {
+    var V = randInt(150, 500), U = randInt(10, 80), uv = randInt(0, 359), mk = randInt(0, 359);
+    var angle = norm(uv - mk), r = angle * Math.PI / 180;
+    var us = Math.round(Math.atan2(U * Math.sin(r), V + U * Math.cos(r)) * 180 / Math.PI);
+    function signed(value) { return (value > 0 ? "+" : "") + value + "°"; }
+    var correct = signed(us);
+    var opts = shuffle([correct, signed(us + 10), signed(us - 10)]);
+    var ans = [], correctKey = "";
+    for (var i = 0; i < opts.length; i++) {
+      ans.push({ k: "o" + i, t: opts[i] });
+      if (opts[i] === correct) correctKey = "o" + i;
+    }
+    return {
+      params: [{ n: "МК", v: mk + "°" }, { n: "V", v: V + " км/ч" }, { n: "Куда дует", v: uv + "° / " + U + " км/ч" }],
+      q: "Угол сноса до 1° (вправо со знаком плюс)",
+      ans: ans,
+      correct: correctKey,
+      expl: [
+        "α = направление ветра (куда) − МК = " + angle + "° по модулю 360°",
+        "УС = atan2(U sin α, V + U cos α) ≈ " + correct
+      ]
+    };
+  }
+
+  function genVOR() {
+    var mk = randInt(0, 359), kur = randInt(0, 359), mpr = norm(mk + kur), radial = norm(mpr + 180);
+    var correct = Math.round(radial) + "°";
+    var opts = shuffle([correct, Math.round(norm(radial + 30)) + "°", Math.round(norm(radial - 30)) + "°"]);
+    var ans = [], correctKey = "";
+    for (var i = 0; i < opts.length; i++) {
+      ans.push({ k: "o" + i, t: opts[i] });
+      if (opts[i] === correct) correctKey = "o" + i;
+    }
+    return {
+      params: [{ n: "МК", v: mk + "°" }, { n: "КУР", v: kur + "°" }],
+      q: "Радиал VOR",
+      ans: ans,
+      correct: correctKey,
+      expl: [
+        "МПР = МК + КУР = " + mpr + "° (на станцию)",
+        "Радиал (от станции) = МПР + 180° = " + Math.round(radial) + "°"
+      ]
+    };
+  }
+
+  function genDME() {
+    var t = randInt(100, 2500), dist = Math.round((t / 6.67) * 10) / 10;
+    var correct = dist + " км";
+    var opts = shuffle([correct, +(dist + 10).toFixed(1) + " км", +(dist - 10).toFixed(1) + " км"]);
+    var ans = [], correctKey = "";
+    for (var i = 0; i < opts.length; i++) {
+      ans.push({ k: "o" + i, t: opts[i] });
+      if (opts[i] === correct) correctKey = "o" + i;
+    }
+    return {
+      params: [{ n: "Время туда и обратно", v: t + " мкс" }],
+      q: "Наклонная дальность DME (задержка ответчика уже вычтена)",
+      ans: ans,
+      correct: correctKey,
+      expl: ["D = t / 6.67 = " + t + " / 6.67 ≈ " + dist + " км"]
+    };
+  }
+
+  function genGlide() {
+    var rwy = randInt(0, 359), offset = randInt(-15, 15), vs = norm(rwy + offset);
+    var pos = offset === 0 ? "Курс совпадает" : offset > 0 ? "Правее курса ВПП" : "Левее курса ВПП";
+    var opts = shuffle(["Левее курса ВПП", "Правее курса ВПП", "Курс совпадает"]);
+    var ans = [], correctKey = "";
+    for (var i = 0; i < opts.length; i++) {
+      ans.push({ k: "o" + i, t: opts[i] });
+      if (opts[i] === pos) correctKey = "o" + i;
+    }
+    return {
+      params: [{ n: "Курс ВПП", v: rwy + "°" }, { n: "Курс ВС", v: vs + "°" }],
+      q: "Как направлен курс ВС относительно курса ВПП?",
+      ans: ans,
+      correct: correctKey,
+      expl: ["Отклонение = " + offset + "° → " + pos]
+    };
+  }
+
+  function genTime() {
+    var S = randInt(50, 800), V = randInt(150, 500), tMin = Math.round((S / V) * 60);
+    var correct = tMin + " мин";
+    var opts = shuffle([correct, (tMin + 10) + " мин", Math.max(1, (tMin - 10)) + " мин"]);
+    var ans = [], correctKey = "";
+    for (var i = 0; i < opts.length; i++) {
+      ans.push({ k: "o" + i, t: opts[i] });
+      if (opts[i] === correct) correctKey = "o" + i;
+    }
+    return {
+      params: [{ n: "S", v: S + " км" }, { n: "W", v: V + " км/ч" }],
+      q: "Время полёта t",
+      ans: ans,
+      correct: correctKey,
+      expl: ["t (мин) = 60 · S / W = 60 · " + S + " / " + V + " ≈ " + tMin + " мин"]
+    };
+  }
+
+  function genFuel() {
+    var rate = randInt(500, 3000), tMin = randInt(30, 300), burn = Math.round(rate * (tMin / 60));
+    var correct = burn + " кг";
+    var opts = shuffle([correct, (burn + 100) + " кг", Math.max(1, (burn - 100)) + " кг"]);
+    var ans = [], correctKey = "";
+    for (var i = 0; i < opts.length; i++) {
+      ans.push({ k: "o" + i, t: opts[i] });
+      if (opts[i] === correct) correctKey = "o" + i;
+    }
+    return {
+      params: [{ n: "Расход", v: rate + " кг/ч" }, { n: "t", v: tMin + " мин" }],
+      q: "Расход топлива",
+      ans: ans,
+      correct: correctKey,
+      expl: ["t = " + tMin + " / 60 ч", "Расход = " + rate + " · " + tMin + " / 60 ≈ " + burn + " кг"]
+    };
+  }
+
+  var GENERATORS = {
+    classic: genClassic,
+    reverse: genReverse,
+    cardinal: genCardinal,
+    backcourse: genBackCourse,
+    mps: genMPS,
+    decl: genDecl,
+    wind: genWind,
+    vor: genVOR,
+    dme: genDME,
+    glide: genGlide,
+    time: genTime,
+    fuel: genFuel
+  };
+
+  var MODE_INFO = {
+    classic: "Классика ЛЗП",
+    reverse: "Обратная задача",
+    cardinal: "Стороны света",
+    backcourse: "Обратный курс",
+    mps: "МПР и МПС",
+    decl: "Склонение",
+    wind: "Ветер и снос",
+    vor: "VOR / РСБН",
+    dme: "DME",
+    glide: "Ось ВПП",
+    time: "Время и скорость",
+    fuel: "Топливо"
+  };  /* --- Управление экранами --- */
+  window.showScreen = function(id) {
+    var screens = ["scr-menu", "scr-setup", "scr-game", "scr-result", "scr-ach", "scr-stats"];
+    for (var i = 0; i < screens.length; i++) {
+      var el = document.getElementById(screens[i]);
+      if (el) el.classList.toggle("active", screens[i] === id);
+    }
+    window.scrollTo(0, 0);
+    var app = document.querySelector(".app");
+    if (app) app.scrollTop = 0;
+  };
+
+  window.openSetup = function(mode) {
+    state.mode = mode;
+    var t = document.getElementById("setup-title");
+    if (t) t.textContent = MODE_INFO[mode] || "Настройка";
+    var gc = document.getElementById("grp-count");
+    if (gc) gc.style.display = mode === "speedrun" ? "none" : "block";
+    var gf = document.getElementById("grp-flight");
+    if (gf) gf.style.display = (mode === "classic" || mode === "reverse") ? "block" : "none";
+    showScreen("scr-setup");
+  };
+
+  window.setCount = function(n) {
+    state.count = n;
+    var btns = document.getElementById("seg-count").children;
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("active", parseInt(btns[i].textContent, 10) === n);
+    }
+  };
+
+  window.setFlight = function(f) {
+    state.flight = f;
+    var btns = document.getElementById("seg-flight").children;
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("active", (f === 'to' && i === 0) || (f === 'from' && i === 1) || (f === 'mixed' && i === 2));
+    }
+  };
+
+  window.setExplain = function(e) {
+    state.explain = e;
+    var btns = document.getElementById("seg-explain").children;
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("active", (e && i === 1) || (!e && i === 0));
+    }
+  };
+
+  window.startSpeedrun = function() {
+    state.mode = "classic"; // В этом режиме на скорость используем классику
+    state.count = 100;
+    state.flight = "mixed";
+    state.explain = false;
+    startGame();
+  };
+
+  window.startGame = function() {
+    state.cur = 0;
+    state.score = 0;
+    state.history = [];
+    state.locked = false;
+    state.tasks = [];
+    var gen = GENERATORS[state.mode] || genClassic;
+    for (var i = 0; i < state.count; i++) {
+      state.tasks.push(gen());
+    }
+    state.startTime = Date.now();
+    showScreen("scr-game");
+    renderTask();
+  };
+
+  function renderTask() {
+    var task = state.tasks[state.cur];
+    if (!task) return;
+    state.locked = false;
+    state.taskStart = Date.now();
+
+    document.getElementById("game-prog-label").textContent = "Задача " + (state.cur + 1) + " / " + state.count;
+    document.getElementById("game-score-label").textContent = "Правильно: " + state.score;
+    document.getElementById("game-bar").style.width = (state.cur / state.count * 100) + "%";
+
+    var params = document.getElementById("game-params");
+    params.innerHTML = "";
+    for (var i = 0; i < task.params.length; i++) {
+      var p = task.params[i];
+      var div = document.createElement("div");
+      div.className = "param";
+      div.innerHTML = '<div class="k">' + p.n + '</div><div class="v' + (p.small ? " sm" : "") + '">' + p.v + '</div>';
+      params.appendChild(div);
+    }
+    while (params.children.length < 3) {
+      var empty = document.createElement("div");
+      empty.className = "param";
+      empty.style.opacity = "0.3";
+      empty.innerHTML = '<div class="k">—</div><div class="v">—</div>';
+      params.appendChild(empty);
+    }
+
+    document.getElementById("game-question").textContent = task.q;
+    var fb = document.getElementById("game-feedback");
+    fb.textContent = "";
+    fb.className = "feedback";
+    var ex = document.getElementById("game-explain");
+    ex.className = "explain";
+    ex.innerHTML = "";
+
+    // Скрываем кнопку Далее при новой задаче
+    var nextBtn = document.getElementById("btn-next");
+    nextBtn.classList.remove("show");
+
+    var answers = document.getElementById("game-answers");
+    answers.innerHTML = "";
+    var n = task.ans.length;
+    var grid = document.createElement("div");
+    grid.className = n <= 2 ? "grid2" : "grid3";
+
+    for (var j = 0; j < n; j++) {
+      var a = task.ans[j];
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "answer-btn";
+      btn.textContent = a.t;
+      btn.onclick = (function(key) {
+        return function() { handleAnswer(key); };
+      })(a.k);
+      grid.appendChild(btn);
+    }
+    answers.appendChild(grid);
+  }  function handleAnswer(key) {
+    if (state.locked) return;
+    state.locked = true;
+
+    var task = state.tasks[state.cur];
+    var isCorrect = key === task.correct;
+
+    // Блокируем кнопки и подсвечиваем правильный/неправильный
+    var btns = document.getElementById("game-answers").querySelectorAll(".answer-btn");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].disabled = true;
+      var k = task.ans[i].k;
+      if (k === task.correct) btns[i].classList.add("correct");
+      if (k === key && !isCorrect) btns[i].classList.add("wrong");
+    }
+
+    // Показываем фидбек (верно/неверно)
+    var fb = document.getElementById("game-feedback");
+    if (isCorrect) {
+      fb.innerHTML = ICO.check + " Верно";
+      fb.className = "feedback ok show";
+      state.score++;
+      addXP(5);
+    } else {
+      fb.innerHTML = ICO.cross + " Неверно";
+      fb.className = "feedback bad show";
+      addXP(1);
+    }
+    document.getElementById("game-score-label").textContent = "Правильно: " + state.score;
+
+    // Показываем разбор (даже если режим "Коротко", показываем хотя бы правильный ответ)
+    var expl = document.getElementById("game-explain");
+    var text = "";
+    if (state.explain && task.expl) {
+      text = "<b>Разбор:</b><br>" + task.expl.join("<br>");
+    } else {
+      var correctText = "";
+      for (var ci = 0; ci < task.ans.length; ci++) {
+        if (task.ans[ci].k === task.correct) correctText = task.ans[ci].t;
+      }
+      text = "<b>Правильный ответ:</b> " + correctText;
+    }
+    expl.innerHTML = text;
+    expl.classList.add("show");
+
+    // Записываем в историю и статистику
+    state.history.push({ task: task, ok: isCorrect });
+    if (!user.stats[state.mode]) user.stats[state.mode] = { c: 0, t: 0 };
+    user.stats[state.mode].t++;
+    if (isCorrect) user.stats[state.mode].c++;
+    saveData();
+
+    // Показываем кнопку "Далее", чтобы можно было спокойно прочитать разбор
+    document.getElementById("btn-next").classList.add("show");
+  }
+
+  // Переход к следующей задаче (вызывается по кнопке "Далее")
+  window.nextTask = function() {
+    state.cur++;
+    if (state.cur >= state.count) {
+      finishGame();
+    } else {
+      renderTask();
+      // Прокрутка вверх к условию задачи
+      var app = document.querySelector(".app");
+      if (app) app.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  function finishGame() {
+    var totalSec = (Date.now() - state.startTime) / 1000;
+    var correct = state.score;
+    var total = state.count;
+    var pct = Math.round((correct / total) * 100);
+
+    // Заголовок и текст результата
+    var titleEl = document.getElementById("res-title");
+    if (pct >= 90) titleEl.textContent = "Отлично!";
+    else if (pct >= 70) titleEl.textContent = "Хорошо!";
+    else if (pct >= 50) titleEl.textContent = "Есть над чем поработать";
+    else titleEl.textContent = "Нужно потренироваться";
+
+    document.getElementById("res-sub").textContent = "Правильных: " + correct + " из " + total;
+    document.getElementById("res-correct").textContent = correct + " / " + total;
+    document.getElementById("res-percent").textContent = pct + "%";
+
+    // Проверка достижений
+    unlockAch("first");
+    if (state.mode === "classic" && correct === 10 && total === 10) unlockAch("perfect");
+
+    // Считаем серию верных подряд (streak5)
+    var streak = 0;
+    for (var i = state.history.length - 1; i >= 0; i--) {
+      if (state.history[i].ok) streak++;
+      else break;
+    }
+    if (streak >= 5) unlockAch("streak5");
+
+    // Добавляем XP за завершение
+    addXP(20);
+
+    showScreen("scr-result");
+  }
+
+  // --- Достижения ---
+  window.showAch = function() {
+    var list = document.getElementById("ach-list");
+    list.innerHTML = "";
+    var ACH = [
+      { id: "first", name: "Первый шаг", desc: "Заверши 1 игру", icon: "star" },
+      { id: "perfect", name: "Идеально", desc: "10/10 правильно", icon: "trophy" },
+      { id: "streak5", name: "Серия 5", desc: "5 верных подряд", icon: "trophy" }
+    ];
+    for (var i = 0; i < ACH.length; i++) {
+      var a = ACH[i];
+      var unlocked = !!user.ach[a.id];
+      var div = document.createElement("div");
+      div.className = "ach" + (unlocked ? " unlocked" : "");
+      var iconHtml = ICO[a.icon] || ICO.star;
+      div.innerHTML = '<div class="ach-icon">' + iconHtml + '</div><div><div class="ach-name">' + a.name + '</div><div class="ach-desc">' + a.desc + '</div></div>';
+      list.appendChild(div);
+    }
+    showScreen("scr-ach");
+  };
+
+  // --- Статистика ---
+  window.showStats = function() {
+    var wrap = document.getElementById("stats-list");
+    wrap.innerHTML = "";
+    var has = false;
+    for (var m in user.stats) {
+      if (!user.stats.hasOwnProperty(m)) continue;
+      var s = user.stats[m];
+      if (!s || s.t === 0) continue;
+      has = true;
+      var p = Math.round((s.c / s.t) * 100);
+      var div = document.createElement("div");
+      div.style.display = "flex";
+      div.style.justifyContent = "space-between";
+      div.style.padding = "6px 0";
+      div.style.fontSize = "13px";
+      div.innerHTML = '<span>' + (MODE_INFO[m] || m) + '</span><b>' + p + '% (' + s.c + '/' + s.t + ')</b>';
+      wrap.appendChild(div);
+    }
+    if (!has) wrap.innerHTML = '<div style="color:var(--muted);">Пока нет данных</div>';
+    showScreen("scr-stats");
+  };  // --- Обработчики кнопок в шапке ---
+  document.getElementById("btn-theme").addEventListener("click", function() {
+    var isLight = document.body.classList.contains("theme-light");
+    document.body.classList.toggle("theme-light", !isLight);
+
+    // Меняем иконку (солнце/луна)
+    var ico = document.getElementById("ico-theme");
+    if (ico) {
+      ico.innerHTML = !isLight
+        ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
+        : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+    }
+
+    try { localStorage.setItem("lzp_theme", !isLight ? "light" : "dark"); } catch(e) {}
+  });
+
+  document.getElementById("btn-home").addEventListener("click", function() {
+    // Если мы в игре, то выходим в меню (прогресс сбрасывается)
+    showScreen("scr-menu");
+  });
+
+  // --- Инициализация при загрузке ---
+  function init() {
+    loadData();
+
+    // Восстанавливаем тему
+    try {
+      var t = localStorage.getItem("lzp_theme");
+      if (t === "light") {
+        document.body.classList.add("theme-light");
+        var ico = document.getElementById("ico-theme");
+        if (ico) {
+          ico.innerHTML = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+        }
+      }
+    } catch(e) {}
+
+    // Рисуем уровень
+    renderLevel();
+  }
+
+  // Запускаем всё при готовности
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+
+})();
+</script>
+</body>
+</html>

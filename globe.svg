@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" fill="none">
+ <defs>
+  <radialGradient id="ocean" cx=".28" cy=".2" r=".8"><stop stop-color="#65f1dd"/><stop offset=".48" stop-color="#169b9f"/><stop offset="1" stop-color="#0b485e"/></radialGradient>
+  <radialGradient id="halo"><stop stop-color="#16c7ce" stop-opacity=".85"/><stop offset="1" stop-color="#00b4ac" stop-opacity="0"/></radialGradient>
+  <pattern width="28" height="28" patternUnits="userSpaceOnUse" id="dots"><circle r="1.5" cx="4" cy="4" fill="#c6fffa" opacity=".22"/></pattern>
+ </defs>
+ <path fill="url(#dots)" d="M58 0h422v240H58z"/>
+ <circle cx="330" cy="122" r="152" fill="url(#halo)"/>
+ <g transform="translate(330 122) rotate(23)" stroke="#bffff6" stroke-width="1.4">
+  <path d="M0 -116V116" stroke-dasharray="4 5"/>
+  <circle r="89" fill="url(#ocean)" stroke-width="2.1"/>
+  <g opacity=".58"><ellipse rx="65" ry="89"/><ellipse rx="32" ry="89"/>
+   <path d="M0 -89V89M-89 0H89M-78 -43H78M-78 43H78M-50 -74H50M-50 74H50"/>
+   <path d="M-89 0Q0 21 89 0M-78 -43Q0 -25 78 -43M-78 43Q0 61 78 43M-50 -74Q0 -63 50 -74M-50 74Q0 85 50 74" fill="none"/>
+  </g>
+ </g>
+ <path d="M197 175Q318 -8 445 75" stroke="#fef9d4" stroke-width="2.6" stroke-dasharray="7 7"/>
+ <path d="M251 110Q327 32 409 57" stroke="#ffedac" stroke-width="3.3"/>
+ <g fill="#fff5c3" stroke="#0a505c" stroke-width="3"><circle cx="251" cy="110" r="7"/><circle cx="409" cy="57" r="7"/></g>
+ <path d="m316 58 22 1-17 13 1-8z" fill="#fff"/>
+</svg>
