@@ -12,7 +12,12 @@ const assets=new Set(['index.html','study.js','deep.js','deep_part2.js','lessons
   'subjects.css','exam.js','gion.js','gion-theory.js','geodesy.js','gion-lab.js','gion-test.html','lzp.html','globe.svg',
   'lessons-36.js','quiz.js','read.js','app.js','triangle.js','style.css','files.js','wing.svg','route.svg','alg-a-p1.jpg','alg-a-p2.jpg','alg-a-p3.jpg','alg-b-p1.jpg',
   'pdfjs/pdf.min.mjs','pdfjs/pdf.worker.min.mjs','pdfjs/LICENSE','nl10.js','ruler.js','nl10.css']);
-const mime={html:'text/html',css:'text/css',js:'text/javascript',mjs:'text/javascript',jpg:'image/jpeg',svg:'image/svg+xml'};
+for(const name of ['semester.css','subjects.js','trainer.js','workbook.js','plots.js','practice.js','semester.js'])assets.add(name);
+for(let i=1;i<=30;i++){
+  for(const name of ['n'+i+'.jpeg','sketch'+i+'.png','iso'+i+'.png','view'+i+([7,8].includes(i)?'.png':'.jpeg')])assets.add('plates/'+name);
+}
+for(let i=0;i<16;i++)assets.add('plates/round'+i+'.png');
+const mime={html:'text/html',css:'text/css',js:'text/javascript',mjs:'text/javascript',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',svg:'image/svg+xml'};
 function fail(status,message){throw Object.assign(new Error(message),{status})}
 async function body(req){
   if(!/^application\/json\b/i.test(req.headers['content-type']||''))fail(415,'Нужен JSON.');

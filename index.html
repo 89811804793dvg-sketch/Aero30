@@ -4,11 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#050506">
-  <title>Aero30 · Аэронавигация и ГИОН</title>
+  <title>Aero30 · Подготовка к экзаменам</title>
   <link rel="icon" href="wing.svg">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="nl10.css">
   <link rel="stylesheet" href="subjects.css">
+  <link rel="stylesheet" href="semester.css">
   <script>try {document.documentElement.dataset.theme = localStorage.aero_theme || 'dark'}catch{}</script>
   <script async src="https://telegram.org/js/telegram-web-app.js?59" id="tg-sdk"></script>
 </head>
@@ -39,6 +40,29 @@
         <span class="progress-label"><span id="g-status"></span><span aria-hidden="true">→</span></span>
         <progress id="g-bar" max="62" value="0" aria-label="Пройдено тем"></progress>
       </button>
+      <button class="subject journey computing" data-go="it">
+        <svg class="object" viewBox="0 0 170 150" aria-hidden="true"><g transform="translate(85 77) rotate(-23)" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M-50-47H50V47H-50Z M-38-35H38V35H-38Z M-37-47v-18h-14m35 18v-29M6-47v-19m24 19v-15l13-14M-34 47v18l-20 17M-9 47v20m24-20v36m21-36v15h19M-50-30h-25l-16 16M-50-6h-46m46 24h-20l-30 30m50-12h-17m117-64h33l14-13M50 0h44M50 21h23l25 23M50 36h17"/>
+          <path d="m-13-11-12 11 12 11m26-22 12 11-12 11m-8-28-10 34" stroke-width="4"/><circle cx="-71" cy="36" r="4"/><circle cx="6" cy="-70" r="4"/><circle cx="67" cy="36" r="4"/></g></svg>
+        <strong>Информатика</strong><span>ИТ и ИИ, вопросы к зачёту<br>Тренажёр с пояснениями</span>
+        <span class="progress-label"><span id="it-status"></span><span aria-hidden="true">→</span></span>
+        <progress id="it-bar" max="296" value="0" aria-label="Изучено вопросов информатики"></progress>
+      </button>
+      <button class="subject journey past" data-go="history">
+        <svg class="object" viewBox="0 0 170 150" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 57 86 13l79 44H6v9h159v-9M33 51l53-29 53 29ZM14 132h144v7H14zM6 140h159M64 49l21-12 22 12"/>
+        <path d="M22 66v7h26v-7m-22 7v51h18V73m-13 4v43m8-43v43m-17 11v-7h26v7 M56 66v7h26v-7m-22 7v51h18V73m-13 4v43m8-43v43m-17 11v-7h26v7 M90 66v7h26v-7m-22 7v51h18V73m-13 4v43m8-43v43m-17 11v-7h26v7 M124 66v7h26v-7m-22 7v51h18V73m-13 4v43m8-43v43m-17 11v-7h26v7"/></g></svg>
+        <strong>История России</strong><span>От Древней Руси до реформ<br>начала XX века</span>
+        <span class="progress-label"><span id="history-status"></span><span aria-hidden="true">→</span></span>
+        <progress id="history-bar" max="60" value="0" aria-label="Изучено вопросов истории"></progress>
+      </button>
+      <button class="subject journey drawing" data-go="geometry">
+        <svg class="object" viewBox="0 0 170 150" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+        <path d="m16 93 66-37 71 38v15l-66 37-71-38Zm0 0 71 38 66-37m-66 37v15M47 88V39l36-20 38 21v49l-36 20-38-21Zm0-49 38 21 36-20M85 60v49"/>
+        <ellipse cx="84" cy="39" rx="18" ry="10"/><path stroke-dasharray="6 4" stroke-width="1" d="M84 1v148M6 83l157 30M5 115l158-38M66 39v50q18 17 36 0V39M1 84l147-82M23 1l142 78"/></g></svg>
+        <strong>Начертательная геометрия<br>и инженерная графика</strong><span>Теория и практика по вариантам</span>
+        <span class="progress-label"><span id="geometry-status"></span><span aria-hidden="true">→</span></span>
+        <progress id="geometry-bar" max="60" value="0" aria-label="Изучено вопросов графики"></progress>
+      </button>
     </div>
     <h2>Мои инструменты</h2>
     <div class="grid two">
@@ -51,6 +75,15 @@
       <button data-go="orders" data-live hidden>Мои покупки →</button>
     </footer>
   </section>
+  <section id="scr-it" class="screen semester"></section>
+  <section id="scr-history" class="screen semester"></section>
+  <section id="scr-geometry" class="screen semester"></section>
+  <section id="scr-catalog" class="screen semester"></section>
+  <section id="scr-answer" class="screen semester"></section>
+  <section id="scr-trainer" class="screen semester"></section>
+  <section id="scr-session" class="screen semester"></section>
+  <section id="scr-practice" class="screen semester"></section>
+  <section id="scr-plate" class="screen semester"></section>
   <section id="scr-find" class="screen">
     <h1>Поиск по предметам</h1>
     <input id="find" type="search" aria-label="Поиск по предметам" placeholder="Например, ортодромия или ЛЗП">
@@ -248,7 +281,8 @@
   <section id="scr-info" class="screen">
     <h1>О приложении</h1>
     <p><a class="button" rel="noopener noreferrer" target="_blank" href="https://t.me/Aeronavigatsiabot">Открыть бота в Telegram ↗</a></p>
-    <div class="box"><h2>Aero30</h2><p>Подготовка по аэронавигации и ГИОН. Занятия, тесты, задачи, персональные карточки и предпросмотр выжимки бесплатны. <span data-live hidden>Оплачивается только скачивание выжимки в Word.</span></p><button data-go="summary" class="pri">Сделать выжимку</button></div>
+    <div class="box"><h2>Aero30</h2><p>Пять предметов для подготовки к экзаменам. Занятия, тесты, задачи, персональные карточки и предпросмотр выжимки бесплатны. <span data-live hidden>Оплачивается только скачивание выжимки в Word.</span></p><button data-go="summary" class="pri">Сделать выжимку</button></div>
+    <div class="box"><h2>Первый семестр</h2><p>Информатика объединяет программу ИТ и ИИ и основной список из 244 вопросов. Повторные версии списка объединены, устаревшие обозначения пояснены. Вопрос 5.4 добавлен из тренажёра. История России разобрана по перечню к зачёту. Листы по геометрии и графике взяты из сборника и методических указаний. Все расчёты предназначены для учебных чертежей.</p></div>
     <div class="box"><h2>ГИОН</h2><p>Темы следуют оглавлению пособия Ю. Н. Сарайского «Геоинформационные основы навигации». Номера страниц относятся к файлу «ГИОН.pdf», слайды — к презентации «ГИОН 1 семестр». Пять спорных вопросов исходного теста доступны отдельно и не влияют на результат.</p></div>
     <div class="box"><h2>Учебные материалы</h2><p>Вопросы по аэронавигации следуют перечню промежуточной аттестации ЛЭГВС за II семестр. В ссылках «Конспект к зачёту» обозначает выжимку «вот бы не допса 2». В Navigatsia нумерация отличается. Номера страниц указаны по PDF.</p><p>Разборы дополняют пособия СПбГУ ГА и конспекты. Ссылки на источники приведены под каждым ответом. Проверяйте условности и требования на занятиях с преподавателем.</p><p class="mut">Учебные материалы и расчёты не предназначены для планирования и выполнения реальных полётов.</p><p class="support"></p></div>
   </section>
@@ -284,6 +318,12 @@
 <script src="gion-theory.js"></script>
 <script src="gion-lab.js"></script>
 <script src="gion.js"></script>
+<script src="subjects.js"></script>
+<script src="trainer.js"></script>
+<script src="workbook.js"></script>
+<script src="plots.js"></script>
+<script src="practice.js"></script>
+<script src="semester.js"></script>
 <script src="app.js"></script>
 <script src="files.js"></script>
 </body>

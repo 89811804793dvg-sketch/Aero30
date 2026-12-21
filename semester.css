@@ -1,0 +1,84 @@
+/* Предметы первого семестра */
+button.subject.journey.computing{--art:linear-gradient(112deg,#271e50,#423282 60%,#5946a0);--tint:#e1dbff;border-color:#554793}
+button.subject.journey.past{--art:linear-gradient(112deg,#442223,#65342c 55%,#8c4a34);--tint:#ffe6d2;border-color:#824636}
+button.subject.journey.drawing{--art:linear-gradient(112deg,#0d2b37,#14435c 57%,#126583);--tint:#d1f6ff;border-color:#2a657e;grid-column:1/-1}
+.subject .object{color:var(--tint);position:absolute;z-index:-1;right:2%;top:1%;width:35%;height:84%;opacity:.42;pointer-events:none}
+.subject.drawing .object{width:26%;right:5%;top:4%;height:94%}
+.subject .object+strong,.subject .object+strong+span{max-width:76%}
+.semester .tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:15px 0}
+.semester .tools button,.semester .tools a{font-size:16px;margin:0}
+.semester .tools button{padding:10px 14px}
+.semester .card{min-height:144px;gap:7px;min-width:0}
+.semester .forward{color:var(--blue);font-size:22px;align-self:flex-end;margin-top:auto}
+.semester .on,.semester .picks .on{background:var(--weak);color:var(--blue);border-color:var(--blue)}
+.semester .sem-heading{margin-top:26px}
+.semester .card:hover,.sem-row:hover{background:var(--hover);border-color:var(--blue)}
+.semester .resume{color:var(--blue);margin:18px 0}
+.semester .eyebrow{margin-top:0}
+.practice-banner,.verify{border-radius:18px;background:linear-gradient(115deg,var(--weak),var(--card));border:1px solid var(--line);padding:22px;margin:20px 0}
+.practice-banner small{color:var(--blue);margin:0 0 12px}
+.practice-banner .tools:last-child,.verify:last-child{margin-bottom:0}
+.sem-row{display:grid;grid-template-columns:3em 1fr 1.15em;align-items:center;gap:9px;width:100%;margin:8px 0;line-height:1.45;text-align:left;background:var(--card)}
+.sem-row b{font-weight:550;min-width:0}
+.sem-row span{color:var(--blue);font-size:.92em;font-variant-numeric:tabular-nums}
+.sem-row span:last-child{text-align:right;font-size:1.12em}
+.semester .reading{line-height:1.65}
+.semester .reading h2{font-size:22px}
+.semester .reading h3{font-size:19px;color:var(--blue)}
+.reading a{display:inline-block;margin:8px 10px 0 0;font-size:15px}
+.semester .verify{border-left:3px solid var(--blue);border-radius:4px 14px 14px 4px;padding:17px}
+.semester .verify h3{margin-bottom:7px}
+.semester .picks button{display:flex;gap:12px;align-items:center;padding:15px}
+.semester .picks button:disabled{opacity:1}
+.picks .mark{display:grid;place-items:center;flex:none;width:24px;height:24px;border:1.5px solid var(--mut);border-radius:50%;line-height:1}
+.picks .mark.multi{border-radius:6px}
+.picks button[aria-pressed=true] .mark{background:var(--blue);color:var(--inset);border-color:var(--blue)}
+.picks button.correct,.picks button.correct .mark,.good-answer{color:var(--green);border-color:var(--green)}
+.picks button.error,.picks button.error .mark,.bad-answer{color:var(--red);border-color:var(--red)}
+.picks button[disabled] .mark{background:var(--inset)}
+.semester .bar{width:100%;height:6px;accent-color:var(--btn);margin:13px 0 18px}
+.variant{display:grid;gap:9px;grid-template-columns:50px 1fr 50px;align-items:center}
+.variant select{min-width:0;text-align:center;font-weight:600;background:var(--weak);border-color:var(--line)}
+.variant button{font-size:21px;padding:10px 0}
+#sem-task{font-size:16px}
+.drawing-frame{border-radius:16px;max-width:100%;background:#fff;overflow:auto;max-height:76vh}
+#sem-sheet{display:block;width:100%;max-width:620px;margin:0 auto}
+#sem-sheet.zoom{width:200%;max-width:none}
+.semester .figure-actions{margin-top:9px}
+.semester .solution{list-style:none;padding:0;counter-reset:step}
+.solution li{counter-increment:step;position:relative;padding-left:44px;margin:18px 0}
+.solution li:before{content:counter(step);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--weak);color:var(--blue);font-weight:650;text-align:center}
+.fastener,.ab-view{display:flex;background:#fdfefe;width:100%;border-radius:12px;margin:10px auto}
+.fastener{max-width:425px}
+.ab-view svg{width:33.33%;min-width:0}
+.epure{display:block;width:100%;max-width:475px;margin:12px auto;background:white;border-radius:12px}
+.semester details.build{margin:12px 0;padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--inset)}
+.semester details.build summary{color:var(--blue);font-weight:550;padding:4px 0}
+@media(max-width:750px){
+ .subject .object{opacity:.34;right:0}
+ .subject .object+strong,.subject .object+strong+span{max-width:83%}
+ .subject.drawing .object{width:33%;right:0}
+}
+@media(max-width:580px){
+ .semester .grid.two{grid-template-columns:1fr;gap:10px}
+ .semester .card{position:relative;padding:16px 38px 16px 17px;min-height:0}
+ .semester .card .forward{position:absolute;right:13px;top:calc(50% - 14px)}
+ .sem-row{grid-template-columns:2.55em 1fr 1em;font-size:16px;padding:13px 12px;gap:6px}
+ .semester .tools{gap:7px}
+ .semester .tools button{font-size:15px;padding:9px 11px}
+ .semester .tools a{font-size:15px}
+ .practice-banner,.semester .box{padding:16px}
+ .semester .reading{line-height:1.55}
+ .semester .solution li{padding-left:34px}
+ .solution li:before{width:25px;height:25px;font-size:15px}
+ .semester .verify{padding:13px}
+ .ab-view{flex-wrap:wrap;justify-content:center}
+ .ab-view svg{width:50%}
+}
+@media(max-width:420px){
+ .subject.drawing .object{top:26%;height:65%;opacity:.26}
+ .subject.drawing .object+strong{max-width:100%}
+ .subject .object{height:74%}
+ .semester .sem-heading{font-size:20px}
+ .semester .tools button{flex-grow:1}
+}

@@ -78,7 +78,7 @@ function find(){
   const g=topics.map((t,i)=>(/^\d+\.\d+$/.test(q)?t.id===q:plain(index[i]).includes(q))?row(t,i):'').join('');
   const shortcuts=[['lzp','ЛЗП · Линия заданного пути'],['drill','НЛ-10 · Навигационная линейка'],['gtest','Тест ГИОН']].filter(([,label])=>plain(label).includes(q)).map(([id,label])=>`<button data-go="${id}" class="row">${label} →</button>`).join('');
   const tasks=Object.entries(labs.names).filter(([,name])=>plain(name).includes(q)).map(([id,label])=>`<button data-lab="${id}" class="row">ГИОН · ${label} →</button>`).join('');
-  $('#found').innerHTML=shortcuts+tasks+(air?'<h2 class="group">Аэронавигация</h2>'+air:'')+(g?'<h2 class="group">ГИОН</h2>'+g:'')||'<p>Совпадений нет.</p>';
+  $('#found').innerHTML=shortcuts+tasks+(air?'<h2 class="group">Аэронавигация</h2>'+air:'')+(g?'<h2 class="group">ГИОН</h2>'+g:'')+(window.Courses?.search(q)||'')||'<p>Совпадений нет.</p>';
 }
 function init(){
   refresh();

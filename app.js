@@ -41,6 +41,7 @@ const parents={
 };
 function goBack(){
   if($('#purchase').open){$('#purchase').close('cancel');return}
+  if(window.Courses?.back(active))return;
   if(active==='triangle'){closeTriangle();return}
   if(active==='topic'){
     showScreen(previous);
@@ -80,6 +81,7 @@ function showScreen(id){
   }
   if(id==='main'||id==='air')refreshHome();
   window.Gion?.enter(id,from);
+  window.Courses?.enter(id,from);
   if(id==='topics')displayTopics();
   if(id==='orders')refreshOrders();
   if(id==='summary')configureFiles();
@@ -205,8 +207,10 @@ $('#ask').onsubmit=async e=>{
 };
 refreshHome();testStart();drillStart();upRenderList();
 window.Gion?.init();
+window.Courses?.init();
 function openRuleLink(){
   const route=window.location?.hash;
+  if(window.Courses?.route(route))return;
   const n=Number(/^#air-(\d+)$/.exec(route)?.[1]);
   if(n>=1&&n<=52){if(active==='main')showScreen('topics');return openTopic(n-1)}
   const screens={'#air':'air','#gion':'gion','#lzp':'lzp','#gion-test':'gtest','#gion-lab':'glab','#gion-topics':'gtopics'};
